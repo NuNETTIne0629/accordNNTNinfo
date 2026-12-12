@@ -368,4 +368,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--lime);outline-of
 .boot.err{place-content:center;gap:14px;text-align:center;font:14px/1.6 'IBM Plex Sans KR',sans-serif;color:var(--sub)}
 .boot.err b{font:700 28px 'Silkscreen',monospace;color:var(--lime)}
 .boot.err p{margin:0}
+.lgb{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.lgm{min-height:20px;margin:6px 0 10px}
+.lgp .fb>.lnk{padding:0}
 /*END-ACCORD-CSS*/

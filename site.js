@@ -85,7 +85,7 @@ function render(keep) {
     if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
   }
 }
-window.addEventListener('hashchange', () => { if (READY) render(); });
+window.addEventListener('hashchange', () => { if (!READY) return; render(); if (location.hash === '#admin') openAdmin(); });
 
 /* shared markup */
 const LOGO = '<svg width="18" height="18" viewBox="0 0 9 9" aria-hidden="true"><path d="M2 0h5v1h1v1h1v5h-1v1h-1v1h-5v-1h-1v-1h-1v-5h1v-1h1z" fill="#3a3f3a"></path><rect x="5" y="4" width="2" height="3" fill="#b8f566"></rect></svg>';
@@ -103,8 +103,8 @@ function head(o) {
   const meta = o.meta ? '<dl class="meta">' + o.meta.map(([k, v, c]) => '<dt>' + esc(k) + '</dt><dd' + (c ? ' style="color:' + c + '"' : '') + '>' + esc(v) + '</dd>').join('') + '</dl>' : '';
   return '<header class="ph"><div><p class="eyebrow">' + esc(o.eb) + '</p><h1><span class="px">' + esc(o.en) + '</span><span class="ko">' + esc(o.ko) + '</span></h1>' + (o.desc ? '<p class="desc">' + esc(o.desc) + '</p>' : '') + (o.extra || '') + '</div>' + meta + '</header>';
 }
-function admLink() { return U.owner ? '<button class="lnk" data-act="logout">관리자 로그아웃</button>' : '<button class="lnk" data-act="login">관리자 로그인</button>'; }
-function foot(nx) { return '<footer class="foot"><a href="#">← 지구로 돌아가기</a><a href="#' + nx[0] + '">' + esc(nx[1]) + ' →</a></footer><p class="adm">' + admLink() + '</p>'; }
+function admLink() { return U.owner ? '<button class="lnk" data-act="logout">관리자 로그아웃</button>' : ''; }
+function foot(nx) { return '<footer class="foot"><a href="#">← 지구로 돌아가기</a><a href="#' + nx[0] + '">' + esc(nx[1]) + ' →</a></footer>' + (U.owner ? '<p class="adm">' + admLink() + '</p>' : ''); }
 function edBtns(k, id, move) {
   if (!U.edit) return '';
   const a = ' data-k="' + k + '" data-id="' + esc(id) + '"';
@@ -236,9 +236,9 @@ async function commitFiles(files, message, tick) {
 function ghErr(e, what) {
   const s = e && e.status, m = String((e && e.info && e.info.message) || '');
   if (s === 0) return '인터넷 연결을 확인하고 다시 해 주세요.';
-  if (s === 401) return '로그인이 만료됐어요. 로그아웃한 뒤 새 토큰으로 다시 로그인해 주세요.';
+  if (s === 401) return '깃허브 편집 키가 만료됐어요. 주소 끝에 #admin을 붙여 들어가서 “처음 설정 · 편집 키 바꾸기”로 새 키를 넣어 주세요.';
   if ((s === 403 || s === 429) && /rate limit/i.test(m)) return '깃허브 요청이 너무 잦아요. 잠시 뒤 다시 해 주세요.';
-  if (s === 403 || s === 404) return '이 토큰으로는 ' + (what || '저장할') + ' 수 없어요. 토큰의 Contents 권한이 “Read and write”이고 저장소가 ' + GH.repo + '인지 확인해 주세요.';
+  if (s === 403 || s === 404) return '이 편집 키로는 ' + (what || '저장할') + ' 수 없어요. 키를 만들 때 저장소를 ' + GH.repo + '로 골랐는지 확인해 주세요.';
   return (what === '올릴' ? '올리지' : '저장하지') + ' 못했어요' + (s ? ' (' + s + ')' : '') + '. 잠시 뒤 다시 해 주세요.';
 }
 
@@ -305,50 +305,136 @@ function checkDraft() {
   });
 }
 
-/* owner login: a GitHub token that can write to this repository */
+/* owner login. Nothing of it shows to visitors: the owner opens the site with #admin at the end.
+   First time only: a GitHub key (fine-grained token for this repository) is locked with an admin
+   password (PBKDF2-SHA256 + AES-GCM) and saved as data/key.json. After that the password alone opens it. */
+const KEYFILE = 'data/key.json';
+const KEY_URL = 'https://github.com/settings/personal-access-tokens/new?name=ACCORD%20site%20editor&description=' + encodeURIComponent(GH.repo + ' site editing') + '&target_name=' + GH.owner + '&expires_in=366&contents=write';
 function setToken(t, keep) {
   TOKEN = t || '';
   try { localStorage.removeItem(TKEY); sessionStorage.removeItem(TKEY); if (TOKEN) (keep ? localStorage : sessionStorage).setItem(TKEY, TOKEN); } catch (e) { /* storage unavailable: lasts until this tab closes */ }
 }
-const TOKEN_URL = 'https://github.com/settings/personal-access-tokens/new';
-ACT.login = () => {
-  if (U.owner) return;
+const u8b64 = (u) => { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+const b64u8 = (b) => Uint8Array.from(atob(String(b || '')), (c) => c.charCodeAt(0));
+async function pwKey(pw, salt, iter) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function sealKey(tok, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 600000;
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await pwKey(pw, salt, iter), new TextEncoder().encode(tok)));
+  return { v: 1, kdf: 'PBKDF2-SHA256', iter, salt: u8b64(salt), iv: u8b64(iv), ct: u8b64(ct) };
+}
+async function openKey(box, pw) {
+  const iter = box ? +box.iter : 0;
+  if (!box || box.v !== 1 || !(iter >= 100000 && iter <= 5000000)) throw new Error('keyfile');
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u8(box.iv) }, await pwKey(pw, b64u8(box.salt), iter), b64u8(box.ct));
+  return new TextDecoder().decode(pt);
+}
+// The published copy first; straight from GitHub when it is missing or may be stale.
+async function keyFile(fresh) {
+  if (!fresh) { try { const r = await fetch(KEYFILE + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) return await r.json(); } catch (e) { /* use the API */ } }
+  try { const j = await gh('/contents/' + KEYFILE + '?ref=' + GH.branch); return JSON.parse(b64dec(j.content)); }
+  catch (e) { if (e.status === 404) return null; throw e; }
+}
+function adminPanel(view, msg) {
   closeLayer('menu');
-  const d = layer('login', '<button class="fscrim" data-act="loginClose" aria-label="닫기" tabindex="-1"></button><section class="fp" role="dialog" aria-modal="true" aria-labelledby="lg-h"><div class="fh"><h2 id="lg-h">관리자 로그인</h2><button type="button" class="btn sm" data-act="loginClose" aria-label="닫기">✕</button></div>' +
-    '<div class="fb"><p class="lgi">이 사이트는 깃허브 저장소 <b>' + esc(GH.owner + '/' + GH.repo) + '</b>에 저장돼요. 저장소에 쓸 수 있는 깃허브 토큰으로 로그인하면 편집할 수 있어요. 토큰은 이 브라우저에만 남고, 깃허브 말고 다른 곳으로는 보내지 않아요.</p>' +
-    '<ol class="lgs"><li><a href="' + TOKEN_URL + '" target="_blank" rel="noopener noreferrer">깃허브 토큰 만들기 ↗</a>를 열어요.</li><li><b>Repository access</b>에서 <b>Only select repositories</b> → <b>' + esc(GH.repo) + '</b>를 골라요.</li><li><b>Permissions</b>에서 <b>Contents</b>를 <b>Read and write</b>로 바꿔요.</li><li><b>Generate token</b>을 누르고, 나온 토큰(github_pat_…)을 복사해서 아래에 붙여 넣어요.</li></ol>' +
-    '<div class="fld"><label for="lg-t">토큰</label><input id="lg-t" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></div>' +
-    '<label class="lgk"><input type="checkbox" id="lg-k" checked> 이 기기에서 로그인 유지 <span class="hint">(공용 컴퓨터에서는 끄세요)</span></label><p class="hint" id="lg-s" role="status"></p></div>' +
-    '<div class="ff"><button type="button" class="btn" data-act="loginClose">취소</button><button type="button" class="btn pri" data-act="loginGo">로그인</button></div></section>', 'loginClose');
-  const i = d.querySelector('#lg-t'); if (i) i.focus();
-};
-ACT.loginClose = () => closeLayer('login');
-KEYS.push((e) => { if (e.key === 'Enter' && e.target && e.target.id === 'lg-t') { e.preventDefault(); ACT.loginGo(); return true; } return false; });
-let LOGGING = false;
-ACT.loginGo = async () => {
-  if (LOGGING) return;
+  const setup = view === 'setup', me = view === 'me', change = setup && U.owner && !!TOKEN;
+  const title = me ? '관리자' : change ? '관리자 비밀번호 바꾸기' : setup ? '관리자 설정' : '관리자 로그인';
+  let body;
+  if (me) body = '<p class="lgi">이미 로그인돼 있어요.</p><div class="lgb"><button type="button" class="btn" data-act="adminView" data-v="setup">비밀번호 바꾸기</button><button type="button" class="btn dan" data-act="logout">로그아웃</button></div>';
+  else if (setup) {
+    body = (change ? '<p class="lgi">새 비밀번호를 정하면 다른 기기에서도 새 비밀번호로 로그인해요.</p>'
+      : '<p class="lgi">처음 한 번만 하면 돼요. 깃허브에서 편집 키를 만들어 붙여 넣고, 앞으로 쓸 관리자 비밀번호를 정해요. 다음부터는 비밀번호만 넣으면 돼요.</p>' +
+        '<ol class="lgs"><li><a href="' + esc(KEY_URL) + '" target="_blank" rel="noopener noreferrer">깃허브 편집 키 만들기 ↗</a>를 열어요. 이름과 권한은 미리 채워져 있어요.</li><li><b>Repository access</b>에서 <b>Only select repositories</b> → <b>' + esc(GH.repo) + '</b>를 골라요.</li><li>맨 아래 <b>Generate token</b>을 누르고, 나온 키(github_pat_…)를 복사해요.</li></ol>' +
+        '<div class="fld"><label for="lg-t">깃허브 편집 키</label><input id="lg-t" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></div>') +
+      '<div class="fld"><label for="lg-p">새 관리자 비밀번호 <span class="hint">8자 이상</span></label><input id="lg-p" type="password" autocomplete="new-password"></div>' +
+      '<div class="fld"><label for="lg-p2">비밀번호 한 번 더</label><input id="lg-p2" type="password" autocomplete="new-password"></div>' +
+      '<p class="hint">다른 사이트에서 쓰는 비밀번호와 다르게 정해 주세요.</p>';
+  } else body = '<div class="fld"><label for="lg-p">비밀번호</label><input id="lg-p" type="password" autocomplete="current-password"></div>';
+  const keep = me || change ? '' : '<label class="lgk"><input type="checkbox" id="lg-k" checked> 이 기기에서 로그인 유지 <span class="hint">(공용 컴퓨터에서는 끄세요)</span></label>';
+  const sw = me || change ? '' : setup ? '<button type="button" class="lnk" data-act="adminView" data-v="in">← 비밀번호로 로그인</button>' : '<button type="button" class="lnk" data-act="adminView" data-v="setup">처음 설정 · 편집 키 바꾸기</button>';
+  const go = me ? '' : '<button type="button" class="btn pri" data-act="' + (setup ? 'setupGo' : 'adminGo') + '">' + (change ? '바꾸기' : setup ? '설정하고 로그인' : '로그인') + '</button>';
+  const d = layer('login', '<button class="fscrim" data-act="adminClose" aria-label="닫기" tabindex="-1"></button><section class="fp lgp" role="dialog" aria-modal="true" aria-labelledby="lg-h"><div class="fh"><h2 id="lg-h">' + title + '</h2><button type="button" class="btn sm" data-act="adminClose" aria-label="닫기">✕</button></div>' +
+    '<div class="fb">' + body + keep + '<p class="hint lgm" id="lg-s" role="status">' + esc(msg || '') + '</p>' + sw + '</div>' +
+    '<div class="ff"><button type="button" class="btn" data-act="adminClose">' + (me ? '닫기' : '취소') + '</button>' + go + '</div></section>', 'adminClose');
+  const f = d.querySelector('input:not([type=checkbox])') || d.querySelector('.fh button'); if (f) f.focus();
+}
+function openAdmin() { adminPanel(U.owner ? 'me' : 'in'); }
+function leaveAdminHash() { if (location.hash === '#admin') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ } } }
+ACT.login = openAdmin;
+ACT.adminView = (t) => adminPanel(t.dataset.v);
+ACT.adminClose = () => { closeLayer('login'); if (location.hash === '#admin') { leaveAdminHash(); render(); } };
+KEYS.push((e) => {
+  if (e.key !== 'Enter' || !e.target || !/^lg-/.test(e.target.id || '') || e.target.type === 'checkbox') return false;
+  const b = LAYER.querySelector('[data-layer="login"] [data-act="adminGo"], [data-layer="login"] [data-act="setupGo"]');
+  if (b) { e.preventDefault(); b.click(); return true; }
+  return false;
+});
+let BUSY = false;
+const lgMsg = (m) => { const s = LAYER.querySelector('#lg-s'); if (s) s.textContent = m; };
+async function finishLogin(tok, keep) {
+  const prev = TOKEN; TOKEN = tok;
+  let L;
+  try { L = await loadLatest(); } catch (e) { TOKEN = prev; throw e; }
+  setToken(tok, keep); U.owner = true; SHA = L.sha;
+  if (!U.dirty) { S = normalize(L.data); SAVED = JSON.stringify(S); }
+  closeLayer('login'); leaveAdminHash(); U.edit = true; render(true); toast('로그인했어요. 편집 모드예요.'); checkDraft();
+}
+ACT.adminGo = async () => {
+  if (BUSY) return;
   const box = LAYER.querySelector('[data-layer="login"]'); if (!box) return;
-  const v = String(box.querySelector('#lg-t').value || '').trim(), keep = box.querySelector('#lg-k').checked, st = box.querySelector('#lg-s');
-  if (!/^[A-Za-z0-9_]{20,255}$/.test(v)) { st.textContent = '토큰을 그대로 붙여 넣어 주세요. (github_pat_로 시작해요)'; return; }
-  LOGGING = true; st.textContent = '확인하는 중…';
-  const prev = TOKEN; TOKEN = v;
+  const pw = box.querySelector('#lg-p').value, keep = !!(box.querySelector('#lg-k') || {}).checked;
+  if (!pw) { lgMsg('비밀번호를 넣어 주세요.'); return; }
+  BUSY = true; lgMsg('확인하는 중…');
   try {
-    const repo = await gh('');
-    if (!repo || !repo.permissions || !repo.permissions.push) { TOKEN = prev; st.textContent = '이 토큰으로는 저장소에 쓸 수 없어요. 저장소 주인 계정에서 만든 토큰인지 확인해 주세요.'; return; }
-    const L = await loadLatest();
-    setToken(v, keep); U.owner = true; SHA = L.sha;
-    if (!U.dirty) { S = normalize(L.data); SAVED = JSON.stringify(S); }
-    closeLayer('login'); U.edit = true; render(true); toast('로그인했어요. 편집 모드예요.'); checkDraft();
+    const kf = await keyFile(false);
+    if (!kf) { adminPanel('setup', '아직 관리자 설정이 안 돼 있어요. 처음 한 번만 설정해 주세요.'); return; }
+    let tok = '';
+    try { tok = await openKey(kf, pw); } catch (e) {
+      const k2 = await keyFile(true).catch(() => null);
+      if (k2 && k2.ct !== kf.ct) { try { tok = await openKey(k2, pw); } catch (x) { tok = ''; } }
+    }
+    if (!tok) { lgMsg('비밀번호가 맞지 않아요.'); return; }
+    await finishLogin(tok, keep);
+  } catch (e) {
+    lgMsg(e && e.status === 401 ? '깃허브 편집 키가 만료됐거나 지워졌어요. 아래 “처음 설정 · 편집 키 바꾸기”에서 새 키로 다시 설정해 주세요.' : ghErr(e, '로그인할'));
+  } finally { BUSY = false; }
+};
+ACT.setupGo = async () => {
+  if (BUSY) return;
+  const box = LAYER.querySelector('[data-layer="login"]'); if (!box) return;
+  const change = U.owner && !!TOKEN;
+  const t = change ? TOKEN : String((box.querySelector('#lg-t') || {}).value || '').trim();
+  const p1 = box.querySelector('#lg-p').value, p2 = box.querySelector('#lg-p2').value, keep = !!(box.querySelector('#lg-k') || {}).checked;
+  if (!change && !/^[A-Za-z0-9_]{20,255}$/.test(t)) { lgMsg('깃허브 편집 키를 그대로 붙여 넣어 주세요. (github_pat_로 시작해요)'); return; }
+  if (p1.length < 8) { lgMsg('비밀번호는 8자 이상으로 정해 주세요.'); return; }
+  if (p1 !== p2) { lgMsg('두 비밀번호가 달라요.'); return; }
+  BUSY = true; lgMsg('설정하는 중… (몇 초 걸려요)');
+  const prev = TOKEN; TOKEN = t;
+  try {
+    if (!change) {
+      const repo = await gh('');
+      if (!repo || !repo.permissions || !repo.permissions.push) { TOKEN = prev; lgMsg('이 키로는 저장소에 쓸 수 없어요. ' + GH.owner + ' 계정에서 만든 키인지 확인해 주세요.'); return; }
+    }
+    const sealed = await sealKey(t, p1);
+    let sha;
+    try { sha = (await gh('/contents/' + KEYFILE + '?ref=' + GH.branch)).sha; } catch (e) { if (e.status !== 404) throw e; }
+    await gh('/contents/' + KEYFILE, { method: 'PUT', body: { message: change ? '관리자 비밀번호 바꾸기' : '관리자 설정', content: b64enc(JSON.stringify(sealed, null, 1) + '\n'), sha, branch: GH.branch } });
+    if (change) { closeLayer('login'); leaveAdminHash(); render(true); toast('비밀번호를 바꿨어요. 1~2분 뒤부터 다른 기기에서도 새 비밀번호로 로그인돼요.'); return; }
+    await finishLogin(t, keep);
   } catch (e) {
     TOKEN = prev;
-    st.textContent = e && e.status === 401 ? '토큰이 맞지 않아요. 다시 복사해서 붙여 넣어 주세요.' : ghErr(e, '로그인할');
-  } finally { LOGGING = false; }
+    const s = e && e.status;
+    lgMsg(s === 401 ? '깃허브 편집 키가 맞지 않아요. 다시 복사해서 붙여 넣어 주세요.' : s === 403 || s === 404 ? '이 키로는 저장소에 쓸 수 없어요. 키를 만들 때 Repository access에서 ' + GH.repo + '를 골랐는지 확인해 주세요.' : ghErr(e, '설정할'));
+  } finally { BUSY = false; }
 };
 ACT.logout = async () => {
   if (U.dirty && !(await ask('저장하지 않은 변경이 있어요. 그래도 로그아웃할까요?', '로그아웃', true))) return;
   setToken('', false); U.owner = false; U.edit = false; SHA = '';
   if (U.dirty) { S = normalize(JSON.parse(SAVED)); U.dirty = false; }
   try { sessionStorage.removeItem(DKEY); } catch (e) { /* ignore */ }
+  closeLayer('login'); leaveAdminHash();
   render(true); toast('로그아웃했어요.');
 };
 
@@ -676,7 +762,7 @@ ACT.menu = () => {
     : '<div class="mi" style="opacity:.5"><span class="px">06</span><span><b>테마송</b><small>COMING SOON</small></span><span></span></div>';
   const d = layer('menu', '<button class="scrim" data-act="menuClose" aria-label="메뉴 닫기" tabindex="-1"></button><nav class="drawer" role="dialog" aria-modal="true" aria-label="전체 메뉴"><div class="dh"><span class="px">MENU / 메뉴</span><button class="btn sm" data-act="menuClose" aria-label="메뉴 닫기">✕</button></div>' +
     MENU.map(([k, n, l, s]) => '<a class="mi" href="#' + k + '"><span class="px">' + n + '</span><span><b>' + l + '</b><small>' + s + '</small></span><span aria-hidden="true">→</span></a>').join('') + last +
-    '<p class="tail">' + esc(S.site.motto) + '<br>YEAR 2201 · ACCORD<br>' + admLink() + '</p></nav>', 'menuClose');
+    '<p class="tail">' + esc(S.site.motto) + '<br>YEAR 2201 · ACCORD' + (U.owner ? '<br>' + admLink() : '') + '</p></nav>', 'menuClose');
   const dr = d.querySelector('.drawer');
   requestAnimationFrame(() => requestAnimationFrame(() => { dr.classList.add('on'); const f = dr.querySelector('.mi'); if (f) f.focus(); }));
 };
@@ -1212,7 +1298,7 @@ ACT.reload = () => location.reload();
   if (TOKEN) {
     try { const L = await loadLatest(); d = L.data; SHA = L.sha; U.owner = true; }
     catch (e) {
-      if (e && e.status === 401) { setToken('', false); setTimeout(() => toast('로그인이 만료됐어요. 다시 로그인해 주세요.'), 400); }
+      if (e && e.status === 401) { setToken('', false); setTimeout(() => toast('관리자 로그인이 풀렸어요. 주소 끝에 #admin을 붙여 다시 로그인해 주세요.'), 400); }
       else U.owner = true;
     }
   }
@@ -1223,7 +1309,8 @@ ACT.reload = () => location.reload();
   }
   S = normalize(d); SAVED = JSON.stringify(S); READY = true;
   render();
-  if (U.owner) checkDraft();
+  if (location.hash === '#admin') openAdmin();
+  else if (U.owner) checkDraft();
 })();
 })();
 /*END-ACCORD-SITE-JS*/
