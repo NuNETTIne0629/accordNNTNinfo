@@ -628,5 +628,12 @@
   "archive.desc": "이벤트 컷이나 요청 컷들 모음집",
   "secret.desc": "본명과 비밀/과거설정 정리집. 생일도 기재되어있으며 이는 프롬에 내장되어있지 않습니다.",
   "secret.spoil": "SPOILER"
+ },
+ "board": {
+  "url": "https://ohqflnmsqduaqlugjowt.supabase.co",
+  "key": "sb_publishable_zRJadJzESXZrexQXaX5Ozg_1lFdsmZf"
+ },
+ "talk": {
+  "posts": []
  }
 }
