@@ -1665,6 +1665,8 @@ function upErr(e) {
   if (m === 'login') return '관리자 로그인을 해야 올릴 수 있어요.';
   if (m === 'type') return '올릴 수 없는 형식이에요. 사진은 png·jpg·gif·webp, 음악은 mp3·m4a·ogg·wav 같은 소리 파일이에요.';
   if (m === 'size') return '25MB보다 큰 파일은 올릴 수 없어요.';
+  if (m === 'decode') return '사진을 읽지 못했어요. 다른 파일로 해 주세요.';
+  if (m === 'clean') return '이 브라우저에서는 사진 정보를 지울 수 없어서 올리지 않았어요. 크롬이나 사파리 최신 버전에서 올려 주세요.';
   return ghErr(e, '올릴');
 }
 function mediaName(file, ext) {
@@ -1672,19 +1674,30 @@ function mediaName(file, ext) {
   const d = new Date();
   return 'media/' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + Math.random().toString(36).slice(2, 8) + '-' + base + '.' + ext;
 }
-async function shrink(file, max) {
-  max = max || 1600;
-  try {
-    if (typeof createImageBitmap !== 'function') return file;
-    const bmp = await createImageBitmap(file), m = Math.max(bmp.width, bmp.height), sc = Math.min(1, max / m);
-    if (sc === 1 && file.size < (max > 1600 ? 3e6 : 1.5e6)) { if (bmp.close) bmp.close(); return file; }
-    const cv = document.createElement('canvas');
-    cv.width = Math.max(1, Math.round(bmp.width * sc)); cv.height = Math.max(1, Math.round(bmp.height * sc));
-    const cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(bmp, 0, 0, cv.width, cv.height);
-    if (bmp.close) bmp.close();
-    const out = await new Promise((r) => cv.toBlob(r, 'image/webp', 0.9));
-    return out && out.size && out.size < file.size && /^image\/(webp|png|jpeg)$/.test(out.type) ? out : file;
-  } catch (e) { return file; }
+// Privacy: every still picture is redrawn before upload. Only pixels survive, so EXIF/GPS, XMP, PNG text
+// (e.g. NovelAI prompts and settings) are gone. NovelAI also hides data in the lowest bit of the alpha
+// channel, so opaque pictures get alpha 255 everywhere and transparent ones lose that bit.
+async function cleanImage(file, max) {
+  if (typeof createImageBitmap !== 'function' || typeof document.createElement('canvas').toBlob !== 'function') throw new Error('clean');
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch (e) { try { bmp = await createImageBitmap(file); } catch (x) { throw new Error('decode'); } }
+  const m = Math.max(bmp.width, bmp.height), sc = Math.min(1, (max || 1600) / m);
+  const w = Math.max(1, Math.round(bmp.width * sc)), h = Math.max(1, Math.round(bmp.height * sc));
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d', { willReadFrequently: true });
+  cx.imageSmoothingQuality = 'high'; cx.drawImage(bmp, 0, 0, w, h);
+  if (bmp.close) bmp.close();
+  const id = cx.getImageData(0, 0, w, h), px = id.data;
+  let opaque = true;
+  for (let i = 3; i < px.length; i += 4) if (px[i] < 250) { opaque = false; break; }
+  for (let i = 3; i < px.length; i += 4) px[i] = opaque || px[i] >= 254 ? 255 : px[i] & 0xFE;
+  cx.putImageData(id, 0, 0);
+  const enc = (t, q) => new Promise((r) => cv.toBlob(r, t, q));
+  let out = opaque ? await enc('image/webp', 0.92) : null;
+  if (!out || !/^image\/(webp|png)$/.test(out.type)) out = await enc('image/png');
+  if (!out || !out.size) throw new Error('clean');
+  return out;
 }
 async function prep(file, kind, max) {
   const name = String(file.name || '').toLowerCase(), type = String(file.type || '').toLowerCase();
@@ -1692,7 +1705,7 @@ async function prep(file, kind, max) {
   if (kind === 'image') {
     const t = type || (/\.png$/.test(name) ? 'image/png' : /\.jpe?g$/.test(name) ? 'image/jpeg' : /\.gif$/.test(name) ? 'image/gif' : /\.webp$/.test(name) ? 'image/webp' : '');
     if (!EXT[t]) throw new Error('type');
-    if (/^image\/(png|jpeg|webp)$/.test(t)) blob = await shrink(file, max);
+    if (/^image\/(png|jpeg|webp)$/.test(t)) blob = await cleanImage(file, max); // GIF stays as it is so animation keeps working
     ext = EXT[blob.type] || EXT[t];
   } else {
     const m = /\.(mp3|m4a|mp4|aac|ogg|oga|opus|wav|webm|flac)$/.exec(name);
