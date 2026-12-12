@@ -227,8 +227,7 @@ function syncBgm() {
   const on = !!(AUD && !AUD.paused);
   APP.dataset.playing = on ? '1' : '0';
   APP.querySelectorAll('.bgm-st').forEach((n) => { n.textContent = on ? 'playing' : 'BGM'; });
-  APP.querySelectorAll('.pst').forEach((n) => { n.textContent = on ? 'playing…' : (S.bgm.asset ? 'paused' : '준비 중'); });
-  APP.querySelectorAll('.pbtn').forEach((n) => { n.setAttribute('aria-label', on ? '일시정지' : '재생'); n.innerHTML = on ? '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M7.4 5.4h3.5l-.2 13.2H7.3zM13.3 5.5h3.5l-.3 13h-3.3z" fill="#0a0b0a"></path></svg>' : '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M8.3 5.3l10.6 6.5-10.4 6.9z" fill="#0a0b0a" stroke="#0a0b0a" stroke-width="1.4" stroke-linejoin="round"></path></svg>'; });
+  APP.querySelectorAll('.disc[data-act="bgm"]').forEach((n) => { n.setAttribute('aria-label', on ? 'BGM 일시정지' : 'BGM 재생'); n.setAttribute('aria-pressed', String(on)); });
   bgmProg();
 }
 
@@ -774,9 +773,8 @@ function player() {
     '<div class="sh doodle" style="background:#3a3f3a;transform:translate(9px,10px) rotate(3deg)"></div>' +
     '<div class="sh doodle" style="background:#b8f566;transform:translate(4px,5px) rotate(-2deg)"></div>' +
     '<div class="card doodle"><div class="bar">' + tx('home.player', 'BGM player') + '<span aria-hidden="true">♪♫</span></div><div class="in">' +
-    '<div style="display:flex;gap:12px;align-items:center"><div class="disc doodle">' + DISC + '</div><div><div class="tt">' + esc(S.bgm.title) + '</div><div class="ar">' + esc(S.bgm.artist) + '</div></div></div>' +
+    '<div class="row"><button class="disc doodle" data-act="bgm" aria-label="BGM 재생" aria-pressed="false" title="눌러서 재생 · 정지">' + DISC + '</button><div class="pm"><div class="tt">' + esc(S.bgm.title) + '</div><div class="ar">' + esc(S.bgm.artist) + '</div></div></div>' +
     '<div class="prog"><i></i></div>' +
-    '<div class="pctl"><button class="pbtn doodle" data-act="bgm" aria-label="재생"></button><span class="eqs" aria-hidden="true"><i></i><i style="animation-delay:-.3s"></i><i style="animation-delay:-.6s"></i><i style="animation-delay:-.15s"></i><i style="animation-delay:-.45s"></i></span><span class="pst">paused</span></div>' +
     (y ? (U.edit ? tx('home.yt', '유튜브에서 듣기 ↗', 'span', 'ytl') : '<a href="' + esc(y) + '">' + esc(T('home.yt', '유튜브에서 듣기 ↗')) + '</a>') : '') +
     (U.edit ? '<button class="btn sm" data-act="siteForm" style="color:#0a0b0a;border-color:#0a0b0a">BGM 바꾸기</button>' : '') +
     '</div></div></div>';
