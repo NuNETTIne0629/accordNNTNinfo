@@ -1,0 +1,24 @@
+name: Keep board awake
+
+# Supabase pauses free projects after a week without requests; one small read a day keeps likes and reports working.
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Ping the board
+        run: |
+          URL=$(jq -r '.board.url // empty' data/site.json)
+          KEY=$(jq -r '.board.key // empty' data/site.json)
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "board not connected"; exit 0; fi
+          AUTH=()
+          case "$KEY" in eyJ*) AUTH=(-H "Authorization: Bearer $KEY");; esac
+          curl -sS -o /dev/null -w 'status %{http_code}\n' -X POST "$URL/rest/v1/rpc/accord_report_list" -H "apikey: $KEY" "${AUTH[@]}" -H 'Content-Type: application/json' -d '{}'

@@ -47,6 +47,11 @@ function normalize(s) {
   const w = obj(s, 'world'); str(w, 'lead', ''); w.meta = arr(w, 'meta').filter((m) => typeof m === 'object'); objs(w, 'pins', 'pin');
   objs(w, 'tabs', 'tab').forEach((t) => { str(t, 'label', '새 탭'); str(t, 'kind', 'text'); objs(t, 'items', 'i'); });
   const n = obj(s, 'notice'); strs(n, 'cats'); objs(n, 'posts', 'n');
+  const bd = obj(s, 'board'); str(bd, 'url', ''); str(bd, 'key', ''); // Supabase project that keeps likes and bug reports
+  objs(obj(s, 'talk'), 'posts', 't').forEach((p) => {
+    str(p, 'title', ''); str(p, 'date', '');
+    p.blocks = arr(p, 'blocks').filter((y) => y && typeof y === 'object').map((y) => ({ img: typeof y.img === 'string' ? y.img : '', text: typeof y.text === 'string' ? y.text : '' }));
+  });
   const b = obj(s, 'bcut'); strs(b, 'cats');
   objs(b, 'items', 'b').forEach((x) => {
     if (!Array.isArray(x.shots)) { // an older one-picture B-cut becomes a bundle of one
@@ -116,7 +121,7 @@ window.addEventListener('hashchange', () => { if (!READY) return; render(); if (
 
 /* shared markup */
 const LOGO = '<svg width="18" height="18" viewBox="0 0 9 9" aria-hidden="true"><path d="M2 0h5v1h1v1h1v5h-1v1h-1v1h-5v-1h-1v-1h-1v-5h1v-1h1z" fill="#3a3f3a"></path><rect x="5" y="4" width="2" height="3" fill="#b8f566"></rect></svg>';
-const NAVS = [['world', '00', '세계관'], ['notice', '01', '공지'], ['bcut', '02', 'B컷'], ['archive', '03', '짤뽑'], ['memo', '04', '잡설정'], ['secret', '05', '비설']];
+const NAVS = [['world', '00', '세계관'], ['notice', '01', '공지'], ['bcut', '02', 'B컷'], ['archive', '03', '짤뽑'], ['memo', '04', '잡설정'], ['secret', '05', '비설'], ['talk', '06', '잡담']];
 function bgmMini() {
   if (S.bgm.asset) return '<button class="bgm-mini" data-act="bgm" aria-label="BGM 재생/정지"><i>♪</i><span class="bgm-st">BGM</span></button>';
   const y = okUrl(S.bgm.youtube);
@@ -415,11 +420,13 @@ KEYS.push((e) => {
 });
 let BUSY = false;
 const lgMsg = (m) => { const s = LAYER.querySelector('#lg-s'); if (s) s.textContent = m; };
-async function finishLogin(tok, keep) {
+async function finishLogin(tok, keep, pw) {
   const prev = TOKEN; TOKEN = tok;
   let L;
   try { L = await loadLatest(); } catch (e) { TOKEN = prev; throw e; }
   setToken(tok, keep); U.owner = true; SHA = L.sha;
+  if (pw) { try { setBoardKey(await deriveBoardKey(pw), keep); } catch (e) { /* board admin can ask again later */ } }
+  REP.at = 0;
   if (!U.dirty) { S = normalize(L.data); SAVED = JSON.stringify(S); }
   closeLayer('login'); leaveAdminHash(); U.edit = true; render(true); toast('로그인했어요. 편집 모드예요.'); checkDraft();
 }
@@ -438,7 +445,7 @@ ACT.adminGo = async () => {
       if (k2 && k2.ct !== kf.ct) { try { tok = await openKey(k2, pw); } catch (x) { tok = ''; } }
     }
     if (!tok) { lgMsg('비밀번호가 맞지 않아요.'); return; }
-    await finishLogin(tok, keep);
+    await finishLogin(tok, keep, pw);
   } catch (e) {
     lgMsg(e && e.status === 401 ? '깃허브 편집 키가 만료됐거나 지워졌어요. 아래 “처음 설정 · 편집 키 바꾸기”에서 새 키로 다시 설정해 주세요.' : ghErr(e, '로그인할'));
   } finally { BUSY = false; }
@@ -463,8 +470,13 @@ ACT.setupGo = async () => {
     let sha;
     try { sha = (await gh('/contents/' + KEYFILE + '?ref=' + GH.branch)).sha; } catch (e) { if (e.status !== 404) throw e; }
     await gh('/contents/' + KEYFILE, { method: 'PUT', body: { message: change ? '관리자 비밀번호 바꾸기' : '관리자 설정', content: b64enc(JSON.stringify(sealed, null, 1) + '\n'), sha, branch: GH.branch } });
-    if (change) { closeLayer('login'); leaveAdminHash(); render(true); toast('비밀번호를 바꿨어요. 1~2분 뒤부터 다른 기기에서도 새 비밀번호로 로그인돼요.'); return; }
-    await finishLogin(t, keep);
+    if (change) {
+      const nk = await deriveBoardKey(p1), board = await boardRekey(nk);
+      closeLayer('login'); leaveAdminHash(); render(true);
+      toast('비밀번호를 바꿨어요. 1~2분 뒤부터 다른 기기에서도 새 비밀번호로 로그인돼요.' + (board === false ? ' 제보 관리는 사이트·BGM 창의 “설정 SQL 복사”를 한 번 더 실행해 주세요.' : ''));
+      return;
+    }
+    await finishLogin(t, keep, p1);
   } catch (e) {
     TOKEN = prev;
     const s = e && e.status;
@@ -473,7 +485,8 @@ ACT.setupGo = async () => {
 };
 ACT.logout = async () => {
   if (U.dirty && !(await ask('저장하지 않은 변경이 있어요. 그래도 로그아웃할까요?', '로그아웃', true))) return;
-  setToken('', false); U.owner = false; U.edit = false; SHA = '';
+  setToken('', false); setBoardKey('', false); U.owner = false; U.edit = false; SHA = '';
+  REP.admin = null; REP.opened = {}; REP.at = 0;
   if (U.dirty) { S = normalize(JSON.parse(SAVED)); U.dirty = false; }
   try { sessionStorage.removeItem(DKEY); } catch (e) { /* ignore */ }
   closeLayer('login'); leaveAdminHash();
@@ -795,12 +808,12 @@ PAGES.home = {
     STOP.push(mountGlobe(document.getElementById('globe'), (v) => { if (co) co.style.opacity = v ? '1' : '.5'; if (sig) sig.textContent = v ? 'SIGNAL FOUND' : 'SIGNAL LOST'; }, () => { if (!U.edit) go('world'); }));
   }
 };
-const MENU = [['world', '00', '세계관', 'WORLD · ACCORD 2201'], ['notice', '01', '업데이트 공지', 'NOTICE'], ['bcut', '02', '에셋 B컷', 'ASSET B-CUT'], ['archive', '03', '짤뽑 아카이빙', 'ARCHIVE'], ['memo', '04', '잡설정', 'CHARACTER MEMO'], ['secret', '05', '비설 · 본명', 'CLASSIFIED']];
+const MENU = [['world', '00', '세계관', 'WORLD · ACCORD 2201'], ['notice', '01', '업데이트 공지', 'NOTICE'], ['bcut', '02', '에셋 B컷', 'ASSET B-CUT'], ['archive', '03', '짤뽑 아카이빙', 'ARCHIVE'], ['memo', '04', '잡설정', 'CHARACTER MEMO'], ['secret', '05', '비설 · 본명', 'CLASSIFIED'], ['talk', '06', '잡담', 'TALK']];
 ACT.menu = () => {
   const y = okUrl(S.bgm.youtube);
-  const last = S.bgm.asset ? '<button class="mi" data-act="bgm" style="width:100%;background:none;border:0;border-bottom:1px solid var(--ln);text-align:left;cursor:pointer"><span class="px">06</span><span><b>BGM 재생</b><small>THEME SONG</small></span><span aria-hidden="true">♪</span></button>'
-    : y ? '<a class="mi" href="' + esc(y) + '"><span class="px">06</span><span><b>유튜브 · 테마송</b><small>YOUTUBE ↗</small></span><span aria-hidden="true">↗</span></a>'
-    : '<div class="mi" style="opacity:.5"><span class="px">06</span><span><b>테마송</b><small>COMING SOON</small></span><span></span></div>';
+  const last = S.bgm.asset ? '<button class="mi" data-act="bgm" style="width:100%;background:none;border:0;border-bottom:1px solid var(--ln);text-align:left;cursor:pointer"><span class="px">07</span><span><b>BGM 재생</b><small>THEME SONG</small></span><span aria-hidden="true">♪</span></button>'
+    : y ? '<a class="mi" href="' + esc(y) + '"><span class="px">07</span><span><b>유튜브 · 테마송</b><small>YOUTUBE ↗</small></span><span aria-hidden="true">↗</span></a>'
+    : '<div class="mi" style="opacity:.5"><span class="px">07</span><span><b>테마송</b><small>COMING SOON</small></span><span></span></div>';
   const d = layer('menu', '<button class="scrim" data-act="menuClose" aria-label="메뉴 닫기" tabindex="-1"></button><nav class="drawer" role="dialog" aria-modal="true" aria-label="전체 메뉴"><div class="dh"><span class="px">MENU / 메뉴</span><button class="btn sm" data-act="menuClose" aria-label="메뉴 닫기">✕</button></div>' +
     MENU.map(([k, n, l, s]) => '<a class="mi" href="#' + k + '"><span class="px">' + n + '</span><span><b>' + esc(T('menu.' + k, l)) + '</b><small>' + esc(T('menu.' + k + '.s', s)) + '</small></span><span aria-hidden="true">→</span></a>').join('') + last +
     '<p class="tail">' + esc(S.site.motto) + '<br>YEAR 2201 · ACCORD' + (U.owner ? '<br>' + admLink() : '') + '</p></nav>', 'menuClose');
@@ -853,9 +866,44 @@ ACT.pin = (t) => {
 
 /* notice */
 const sortedPosts = () => S.notice.posts.map((p, i) => [p, i]).sort((a, b) => String(b[0].date || '').localeCompare(String(a[0].date || '')) || a[1] - b[1]).map((x) => x[0]);
+const noticeHead = (posts) => head({ k: 'notice', eb: '01 · NOTICE', en: 'NOTICE', ko: '업데이트 공지', desc: '봇 업데이트, 사이트 소식, 에셋 작업 기록을 모아 둬요.', meta: [['POSTS', String(posts.length)], ['LATEST', posts[0] ? posts[0].date : '—']] });
+function noticeTabs(cur) {
+  if (!boardOn() && !U.edit) return '';
+  const n = REP.list ? REP.list.length : null;
+  return '<nav class="ntabs" aria-label="공지와 오류 제보"><a href="#notice"' + (cur === 'n' ? ' aria-current="page"' : '') + '>' + esc(T('notice.tab1', '공지')) + '<small>' + S.notice.posts.length + '</small></a><a href="#notice-report"' + (cur === 'r' ? ' aria-current="page"' : '') + '>' + esc(T('notice.tab2', '오류 제보')) + (n != null ? '<small>' + n + '</small>' : '') + '</a></nav>';
+}
+const boardOff = () => (U.owner ? '<div class="empty"><span class="px">NOT CONNECTED</span><span>오류 제보와 잡담 좋아요는 아래 막대의 “사이트·BGM” 창에서 Supabase를 연결하면 켜져요. 연결 전까지 방문자에게는 이 탭이 안 보여요.</span></div>' : emptyBox('COMING SOON', '오류 제보 게시판은 준비 중이에요.'));
+const repState = (r) => (r.status === 'done' ? ['ok', '해결'] : r.replied_at ? ['ok', '답변 완료'] : ['', '확인 중']);
+function adminCheckBar() { return U.owner && !REP.admin ? '<div class="addbar" style="margin:0 0 14px"><p>비밀글을 보고 답변하려면 관리 확인이 한 번 필요해요.</p><button class="btn sm" data-act="rAdmin">관리 확인</button></div>' : ''; }
+function boardList() {
+  if (!boardOn()) return boardOff();
+  const rows = repRows();
+  const body = REP.list == null ? (REP.err ? emptyBox('ERROR', REP.err) : '<p class="rload">불러오는 중…</p>')
+    : rows.length ? '<div class="rlist" role="list">' + rows.map((r) => {
+      const o = REP.opened[r.id], see = !!REP.admin || !!o, st = repState(r);
+      return '<div class="rrow" role="listitem"><a href="#notice-report-' + r.id + '"><span class="no">#' + r.id + '</span><span class="tt">' + (r.secret ? '<i class="lock" aria-label="비밀글">🔒</i>' : '') + esc(r.secret && !see ? T('report.secret', '비밀글이에요') : (o ? o.title : r.title)) + '</span><span class="nm">' + esc(r.name) + '</span><span class="dt">' + esc(fmtTime(r.created_at).slice(0, 10)) + '</span><span class="st ' + st[0] + '">' + st[1] + '</span></a></div>';
+    }).join('') + '</div>' : emptyBox('NO REPORT', '아직 제보가 없어요.', 'report.empty');
+  return '<section class="rboard"><div class="rtop">' + tx('report.intro', '봇이나 사이트에서 이상한 점을 발견하면 알려 주세요. 비밀글로 쓰면 쓴 사람과 관리자만 볼 수 있어요.', 'p', 'rintro') + '<button class="btn pri" data-act="rWrite">✎ ' + esc(T('report.write', '오류 제보하기')) + '</button></div>' + adminCheckBar() + (REP.admin ? '<p class="rnote">관리자로 보고 있어요 · 비밀글도 보여요</p>' : '') + body + '</section>';
+}
+function boardView(id) {
+  if (!boardOn()) return boardOff();
+  const back = '<a class="btn sm" href="#notice-report">← 제보 목록</a>';
+  if (REP.list == null) return '<section class="rboard">' + back + (REP.err ? emptyBox('ERROR', REP.err) : '<p class="rload">불러오는 중…</p>') + '</section>';
+  const base = repRows().find((r) => +r.id === id);
+  if (!base) return '<section class="rboard">' + back + emptyBox('NOT FOUND', '지워졌거나 없는 제보예요.') + '</section>';
+  const r = REP.opened[id] || base, locked = base.secret && !REP.admin && !REP.opened[id];
+  let h = '<article class="rpost">' + back + adminCheckBar().replace('margin:0 0 14px', 'margin:18px 0 0') + '<p class="eyebrow" style="margin-top:22px">#' + r.id + ' · ' + esc(r.name) + ' · ' + esc(fmtTime(r.created_at)) + (r.secret ? ' · 🔒 비밀글' : '') + ' · ' + repState(r)[1] + '</p>';
+  if (locked) h += '<h1>' + esc(T('report.secret', '비밀글이에요')) + '</h1><div class="ropen"><label for="ro-p">글을 쓸 때 넣은 비밀번호를 넣으면 보여요.</label><div class="row"><input id="ro-p" type="password" maxlength="64" autocomplete="off"><button class="btn pri" data-act="rOpen" data-id="' + r.id + '">열기</button></div><p class="hint" id="ro-s" role="status"></p></div>';
+  else h += '<h1>' + esc(r.title) + '</h1>' + paras(r.body) + (r.reply ? '<div class="rreply"><b>관리자 답변</b>' + paras(r.reply) + '<small>' + esc(fmtTime(r.replied_at)) + '</small></div>' : '');
+  if (U.owner && REP.admin) h += '<div class="radmin"><label for="rr-t">답변 (비우면 답변을 지워요)</label><textarea id="rr-t" rows="4" maxlength="3000">' + esc(r.reply || '') + '</textarea><label class="lgk"><input type="checkbox" id="rr-d"' + (r.status === 'done' ? ' checked' : '') + '> 해결로 표시</label><div class="row"><button class="btn pri" data-act="rReply" data-id="' + r.id + '">답변 저장</button><button class="btn dan" data-act="rDel" data-id="' + r.id + '">이 제보 지우기</button></div></div>';
+  else if (base.has_pw) h += '<div class="row" style="margin-top:24px"><button class="btn sm dan" data-act="rDel" data-id="' + r.id + '">내 글 지우기</button></div>';
+  return h + '</article>';
+}
 PAGES.notice = {
+  mount(sub) { if (boardOn()) loadReports(); },
   render(sub) {
-    const N = S.notice, posts = sortedPosts(), p = sub && posts.find((x) => x.id === sub);
+    const N = S.notice, posts = sortedPosts(), rep = /^report(?:-(\d+))?$/.exec(sub || ''), p = !rep && sub && posts.find((x) => x.id === sub);
+    if (rep) return nav('notice') + '<main class="wrap">' + noticeHead(posts) + noticeTabs('r') + (rep[1] ? boardView(+rep[1]) : boardList()) + foot(['bcut', '에셋 B컷']) + '</main>';
     if (p) {
       const i = posts.indexOf(p), newer = posts[i - 1], older = posts[i + 1];
       return nav('notice') + '<main class="wrap"><article class="post" style="padding-top:32px"><a class="btn sm" href="#notice">← 목록</a>' +
@@ -866,10 +914,35 @@ PAGES.notice = {
     const cur = U.notice.cat, list = cur ? posts.filter((x) => x.cat === cur) : posts, cnt = (c) => posts.filter((x) => x.cat === c).length;
     const cats = '<div class="cats" role="group" aria-label="분류"><button data-act="cat" data-k="notice" data-v="" aria-pressed="' + !cur + '">전체<small>' + posts.length + '</small></button>' + N.cats.map((c) => '<button data-act="cat" data-k="notice" data-v="' + esc(c) + '" aria-pressed="' + (cur === c) + '">' + esc(c) + '<small>' + cnt(c) + '</small></button>').join('') + '</div>';
     const rows = list.map((x) => '<div class="nrow" role="listitem"><a href="#notice-' + esc(x.id) + '"><span class="dt">' + esc(x.date) + '</span><span class="tag">' + esc(x.cat || '미분류') + '</span><span class="tt">' + esc(x.title) + (daysAgo(x.date) < 14 ? '<span class="new">NEW</span>' : '') + '</span><span class="ar" aria-hidden="true">→</span></a>' + edBtns('notice', x.id) + '</div>').join('');
-    return nav('notice') + '<main class="wrap">' + head({ k: 'notice', eb: '01 · NOTICE', en: 'NOTICE', ko: '업데이트 공지', desc: '봇 업데이트, 사이트 소식, 에셋 작업 기록을 모아 둬요.', meta: [['POSTS', String(posts.length)], ['LATEST', posts[0] ? posts[0].date : '—']] }) +
+    return nav('notice') + '<main class="wrap">' + noticeHead(posts) + noticeTabs('n') +
       '<div class="nl"><div>' + cats + (U.edit ? '<button class="btn sm" data-act="cats" data-k="notice" style="margin-top:10px">분류 편집</button>' : '') + '</div><div>' +
       (U.edit ? '<div class="addbar" style="margin:0 0 12px"><p>날짜가 최신인 글이 위로 올라가요.</p><button class="btn sm pri" data-act="add" data-k="notice">+ 새 공지</button></div>' : '') +
       (rows ? '<div role="list">' + rows + '</div>' : emptyBox('NO POST', '아직 공지가 없어요.', 'notice.empty')) + '</div></div>' + foot(['bcut', '에셋 B컷']) + '</main>';
+  }
+};
+
+/* talk (잡담): the owner's casual posts, visitors can leave a like */
+const sortedTalk = () => S.talk.posts.map((p, i) => [p, i]).sort((a, b) => String(b[0].date || '').localeCompare(String(a[0].date || '')) || a[1] - b[1]).map((x) => x[0]);
+const talkText = (p) => (p.blocks.find((b) => b.text.trim()) || { text: '' }).text;
+const talkImg = (p) => (p.blocks.find((b) => b.img) || {}).img;
+PAGES.talk = {
+  mount(sub) { loadLikes(sub ? [sub] : S.talk.posts.map((p) => p.id)); },
+  render(sub) {
+    const posts = sortedTalk(), p = sub && posts.find((x) => x.id === sub);
+    if (p) {
+      const i = posts.indexOf(p), newer = posts[i - 1], older = posts[i + 1];
+      const body = p.blocks.map((b) => (b.img ? '<figure class="tfig"><button data-act="lbx" data-img="' + esc(b.img) + '" data-cap="' + esc(p.title) + '" aria-label="사진 크게 보기"><img src="' + esc(BLOB(b.img)) + '" alt="" loading="lazy"></button></figure>' : '') + (b.text.trim() ? paras(b.text) : '')).join('');
+      return nav('talk') + '<main class="wrap"><article class="post tpost" style="padding-top:32px"><a class="btn sm" href="#talk">← 목록</a><p class="eyebrow" style="margin-top:24px">' + esc(p.date) + '</p><h1>' + esc(p.title || '제목 없음') + '</h1>' + edBtns('talk', p.id) + body +
+        '<div class="tlike">' + likeBtn(p.id, true) + '</div><nav class="pn" aria-label="다른 잡담">' + (older ? '<a href="#talk-' + esc(older.id) + '">← ' + esc(older.title) + '</a>' : '<span></span>') + (newer ? '<a href="#talk-' + esc(newer.id) + '">' + esc(newer.title) + ' →</a>' : '') + '</nav></article></main>';
+    }
+    const cards = posts.map((x) => {
+      const im = talkImg(x), sn = talkText(x);
+      return '<article class="tcard"><a href="#talk-' + esc(x.id) + '">' + (im ? '<div class="im"><img src="' + esc(BLOB(im)) + '" alt="" loading="lazy"></div>' : '') + '<div class="tb2"><span class="dt">' + esc(x.date) + '</span><b class="tt">' + esc(x.title || '제목 없음') + '</b>' + (sn ? '<span class="sn">' + esc(sn.slice(0, 160)) + '</span>' : '') + '</div></a>' +
+        '<div class="tfoot">' + likeBtn(x.id) + edBtns('talk', x.id) + '</div></article>';
+    }).join('');
+    return nav('talk') + '<main class="wrap">' + head({ k: 'talk', eb: '06 · TALK', en: 'TALK', ko: '잡담', desc: '작업하다 생긴 잡담이랑 근황을 적어 둬요. 마음에 들면 ♥를 눌러 주세요.', meta: [['POSTS', String(posts.length)]] }) +
+      addBar('날짜가 최신인 글이 위로 올라가요. 글과 사진을 순서대로 넣을 수 있어요.' + (boardOn() ? '' : ' 좋아요 버튼은 “사이트·BGM” 창에서 Supabase를 연결하면 보여요.'), '<button class="btn sm pri" data-act="add" data-k="talk">+ 새 잡담</button>') +
+      (cards ? '<div class="tcards">' + cards + '</div>' : emptyBox('NO POST', '아직 잡담이 없어요.', 'talk.empty')) + foot(['notice', '업데이트 공지']) + '</main>';
   }
 };
 
@@ -1057,6 +1130,395 @@ ACT.sfile = (t) => { U.secret.id = t.dataset.id; replaceHash('secret-' + t.datas
 ACT.unlock = (t) => { const id = t.dataset.id; if (U.secret.open[id]) delete U.secret.open[id]; else U.secret.open[id] = true; render(true); };
 
 
+/* board: visitors' likes and bug reports live in the owner's Supabase project (S.board.url / S.board.key).
+   The site is static, so everything a visitor writes goes through the SQL functions in boardSQL(). */
+const boardOn = () => !!(S.board && /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(S.board.url) && /^[A-Za-z0-9._-]{20,}$/.test(S.board.key));
+async function sb(fn, args) {
+  if (!boardOn()) { const x = new Error('off'); x.status = -1; throw x; }
+  const key = S.board.key, h = { 'Content-Type': 'application/json', Accept: 'application/json', apikey: key };
+  if (/^eyJ/.test(key)) h.Authorization = 'Bearer ' + key;
+  let r;
+  try { r = await fetch(S.board.url.replace(/\/+$/, '') + '/rest/v1/rpc/' + fn, { method: 'POST', headers: h, body: JSON.stringify(args || {}), cache: 'no-store' }); }
+  catch (e) { const x = new Error('network'); x.status = 0; throw x; }
+  if (!r.ok) { let m = ''; try { const j = await r.json(); m = j.message || j.hint || j.error || ''; } catch (e) { /* no body */ } const x = new Error(m || 'board ' + r.status); x.status = r.status; throw x; }
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+function boardErr(e) {
+  const m = String((e && e.message) || '');
+  if (e && e.status === 0) return '인터넷 연결을 확인하고 다시 해 주세요.';
+  if (/slow down/.test(m)) return '조금 있다가 다시 올려 주세요.';
+  if (/password/.test(m)) return '비밀번호는 4자 이상 64자 이하로 써 주세요.';
+  if (/bad input/.test(m)) return '제목과 내용을 확인해 주세요. (제목 80자, 내용 3000자까지)';
+  if (/not admin/.test(m)) return '관리 키가 맞지 않아요. 사이트·BGM 창에서 “설정 SQL 복사”를 다시 실행해 주세요.';
+  if (/busy/.test(m)) return '사람이 많아요. 잠시 뒤 다시 해 주세요.';
+  if (e && (e.status === 404 || /function|schema cache/i.test(m))) return '게시판 설정이 아직 안 끝났어요.';
+  return '잠시 뒤 다시 해 주세요.' + (e && e.status > 0 ? ' (' + e.status + ')' : '');
+}
+
+/* owner's board key: derived from the admin password, never stored on the server (only its SHA-256 is) */
+const BKEY = 'accord-board-key';
+let BOARDKEY = '';
+try { BOARDKEY = localStorage.getItem(BKEY) || sessionStorage.getItem(BKEY) || ''; } catch (e) { BOARDKEY = ''; }
+const b64url = (u) => u8b64(u).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function deriveBoardKey(pw) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('accord-board:' + GH.owner + '/' + GH.repo), iterations: 300000 }, base, 256);
+  return b64url(new Uint8Array(bits));
+}
+async function sha256hex(s) { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(h)).map((b) => b.toString(16).padStart(2, '0')).join(''); }
+function setBoardKey(k, keep) {
+  BOARDKEY = k || '';
+  try { localStorage.removeItem(BKEY); sessionStorage.removeItem(BKEY); if (BOARDKEY) (keep ? localStorage : sessionStorage).setItem(BKEY, BOARDKEY); } catch (e) { /* lasts for this page only */ }
+}
+const keepLogin = () => { try { return !!localStorage.getItem(TKEY); } catch (e) { return false; } };
+// After a password change: true = moved over, false = could not (run the SQL again), null = nothing to move.
+async function boardRekey(nk) {
+  const old = BOARDKEY; setBoardKey(nk, keepLogin());
+  if (!boardOn() || !old || old === nk) return null;
+  try { return !!(await sb('accord_admin_rekey', { k: old, new_hash: await sha256hex(nk) })); } catch (e) { return false; }
+}
+// A small dialog with one password box. Resolves with the text, or null when cancelled.
+let PWRES = null;
+function askPw(msg, okLabel) {
+  if (PWRES) PWRES(null);
+  return new Promise((res) => {
+    PWRES = res;
+    const d = layer('askpw', '<div class="dlg" role="dialog" aria-modal="true" aria-label="비밀번호"><div class="box"><p>' + esc(msg) + '</p><input type="password" id="apw" autocomplete="off" maxlength="64"><p class="hint" id="apw-s" role="status"></p><div class="row"><button class="btn" data-act="pwNo">취소</button><button class="btn pri" data-act="pwYes">' + esc(okLabel || '확인') + '</button></div></div></div>', 'pwNo');
+    const i = d.querySelector('#apw'); if (i) i.focus();
+  });
+}
+ACT.pwYes = () => { const i = LAYER.querySelector('#apw'), v = i ? i.value : ''; if (!v) { if (i) i.focus(); return; } closeLayer('askpw'); const r = PWRES; PWRES = null; if (r) r(v); };
+ACT.pwNo = () => { closeLayer('askpw'); const r = PWRES; PWRES = null; if (r) r(null); };
+KEYS.push((e) => { if (e.key === 'Enter' && e.target && e.target.id === 'apw') { e.preventDefault(); ACT.pwYes(); return true; } return false; });
+// Make sure this device has the board key; asks for the admin password once when it does not.
+async function ensureBoardKey() {
+  if (BOARDKEY) return BOARDKEY;
+  for (let tries = 0; tries < 3; tries++) {
+    const pw = await askPw(tries ? '비밀번호가 맞지 않아요. 관리자 비밀번호를 다시 넣어 주세요.' : '제보 관리를 위해 관리자 비밀번호를 한 번만 넣어 주세요.', '확인');
+    if (pw == null) return '';
+    try { const kf = await keyFile(true); if (kf) await openKey(kf, pw); } catch (e) { continue; }
+    const k = await deriveBoardKey(pw); setBoardKey(k, keepLogin()); return k;
+  }
+  return '';
+}
+
+/* likes on 잡담 posts */
+const LIKES = {}, VIDK = 'accord-vid', LIKEDK = 'accord-liked';
+let LIKED = {};
+try { LIKED = JSON.parse(localStorage.getItem(LIKEDK) || '{}') || {}; } catch (e) { LIKED = {}; }
+function visitorId() {
+  let v = '';
+  try { v = localStorage.getItem(VIDK) || ''; } catch (e) { v = ''; }
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(v)) { v = b64url(crypto.getRandomValues(new Uint8Array(16))); try { localStorage.setItem(VIDK, v); } catch (e) { /* ignore */ } }
+  return v;
+}
+function likeBtn(id, big) {
+  if (!boardOn()) return '';
+  const on = !!LIKED[id], n = LIKES[id];
+  return '<button class="like' + (big ? ' big' : '') + '" data-act="like" data-id="' + esc(id) + '" aria-pressed="' + on + '" aria-label="좋아요' + (n != null ? ' ' + n + '개' : '') + '"><i aria-hidden="true">' + (on ? '♥' : '♡') + '</i><span data-like-n="' + esc(id) + '">' + (n != null ? n : '·') + '</span>' + (big ? '<b>' + esc(T('talk.like', '좋아요')) + '</b>' : '') + '</button>';
+}
+function paintLikes() {
+  APP.querySelectorAll('[data-act="like"]').forEach((b) => {
+    const id = b.dataset.id, on = !!LIKED[id], n = LIKES[id];
+    b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', '좋아요' + (n != null ? ' ' + n + '개' : ''));
+    const i = b.querySelector('i'); if (i) i.textContent = on ? '♥' : '♡';
+    const s = b.querySelector('[data-like-n]'); if (s) s.textContent = n != null ? n : '·';
+  });
+}
+async function loadLikes(ids) {
+  if (!boardOn() || !ids.length) return;
+  try { (await sb('accord_like_counts', { ids: ids.slice(0, 200) }) || []).forEach((r) => { LIKES[r.post_id] = +r.n || 0; }); ids.forEach((id) => { if (LIKES[id] == null) LIKES[id] = 0; }); paintLikes(); }
+  catch (e) { /* counts stay hidden */ }
+}
+let LIKING = {};
+ACT.like = async (t) => {
+  const id = t.dataset.id;
+  if (!boardOn() || LIKING[id]) return;
+  const on = !LIKED[id], before = LIKES[id] || 0;
+  LIKING[id] = 1;
+  if (on) LIKED[id] = 1; else delete LIKED[id];
+  LIKES[id] = Math.max(0, before + (on ? 1 : -1)); paintLikes();
+  try { LIKES[id] = +(await sb('accord_like', { pid: id, vid: visitorId(), on_: on })) || 0; try { localStorage.setItem(LIKEDK, JSON.stringify(LIKED)); } catch (e) { /* ignore */ } }
+  catch (e) { if (on) delete LIKED[id]; else LIKED[id] = 1; LIKES[id] = before; toast('좋아요를 남기지 못했어요. ' + boardErr(e)); }
+  finally { delete LIKING[id]; paintLikes(); }
+};
+
+/* bug reports (오류 제보) */
+const REP = { list: null, admin: null, at: 0, err: '', loading: false, opened: {} };
+const fmtTime = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+const repRows = () => (REP.admin || REP.list || []);
+async function loadReports(force) {
+  const wantAdmin = !!(U.owner && BOARDKEY);
+  if (!wantAdmin) REP.admin = null;
+  if (!boardOn() || REP.loading || (!force && REP.at && Date.now() - REP.at < 20000 && !!REP.admin === wantAdmin)) return;
+  REP.loading = true; REP.err = '';
+  try {
+    REP.list = (await sb('accord_report_list')) || [];
+    if (U.owner && BOARDKEY) { try { REP.admin = (await sb('accord_admin_list', { k: BOARDKEY })) || []; } catch (e) { REP.admin = null; if (/not admin/.test(String(e.message))) toast(boardErr(e)); } }
+    else REP.admin = null;
+  } catch (e) { REP.err = boardErr(e); }
+  finally { REP.loading = false; REP.at = Date.now(); }
+  if (CUR.page === 'notice' && !LAYER.querySelector('[data-layer="rform"]')) render(true);
+}
+const RCOOL = 'accord-report-at';
+function reportForm() {
+  layer('rform', '<button class="fscrim" data-act="rClose" aria-label="닫기" tabindex="-1"></button><section class="fp" role="dialog" aria-modal="true" aria-labelledby="rf-h"><div class="fh"><h2 id="rf-h">' + esc(T('report.write', '오류 제보하기')) + '</h2><button type="button" class="btn sm" data-act="rClose" aria-label="닫기">✕</button></div>' +
+    '<div class="fb"><p class="lgi">' + esc(T('report.formhint', '봇이나 사이트에서 이상한 점을 알려 주세요. 비밀글은 쓴 사람과 관리자만 볼 수 있어요.')) + '</p>' +
+    '<div class="fld"><label for="rf-t">제목 *</label><input id="rf-t" type="text" maxlength="80"></div>' +
+    '<div class="fld"><label for="rf-b">내용 *</label><textarea id="rf-b" rows="8" maxlength="3000" placeholder="어떤 봇(캐릭터)에서, 어떤 상황에서, 어떻게 이상했는지 적어 주세요."></textarea></div>' +
+    '<div class="fld"><label for="rf-n">이름 (선택)</label><input id="rf-n" type="text" maxlength="20" placeholder="익명"></div>' +
+    '<label class="lgk"><input type="checkbox" id="rf-s"> 비밀글로 쓰기 <span class="hint">(쓴 사람과 관리자만 볼 수 있어요)</span></label>' +
+    '<div class="fld"><label for="rf-p">비밀번호 <span class="hint">비밀글이면 꼭, 4자 이상 · 나중에 글을 열거나 지울 때 써요</span></label><input id="rf-p" type="password" maxlength="64" autocomplete="new-password"></div>' +
+    '<div class="hp" aria-hidden="true"><label>website<input id="rf-w" type="text" tabindex="-1" autocomplete="off"></label></div>' +
+    '<p class="hint" id="rf-s2" role="status"></p><p class="hint">도배를 막으려고 접속 정보를 알아볼 수 없게 바꾼 값만 함께 저장해요.</p></div>' +
+    '<div class="ff"><button type="button" class="btn" data-act="rClose">취소</button><button type="button" class="btn pri" data-act="rSend">올리기</button></div></section>', 'rClose');
+  const i = LAYER.querySelector('#rf-t'); if (i) i.focus();
+}
+ACT.rWrite = () => { if (!boardOn()) return; reportForm(); };
+ACT.rClose = async () => {
+  const box = LAYER.querySelector('[data-layer="rform"]');
+  if (box && (box.querySelector('#rf-t').value.trim() || box.querySelector('#rf-b').value.trim()) && !(await ask('쓰던 제보를 버릴까요?', '버리기', true))) return;
+  closeLayer('rform');
+};
+let SENDING = false;
+ACT.rSend = async () => {
+  const box = LAYER.querySelector('[data-layer="rform"]'); if (!box || SENDING) return;
+  const v = (s) => String(box.querySelector(s).value || '').trim(), msg = (m) => { box.querySelector('#rf-s2').textContent = m; };
+  const t = v('#rf-t'), b = v('#rf-b'), n = v('#rf-n'), s = box.querySelector('#rf-s').checked, p = box.querySelector('#rf-p').value;
+  if (v('#rf-w')) { closeLayer('rform'); return; }
+  if (!t || !b) { msg('제목과 내용을 써 주세요.'); return; }
+  if (s && p.length < 4) { msg('비밀글은 비밀번호를 4자 이상 써 주세요.'); box.querySelector('#rf-p').focus(); return; }
+  if (p && p.length < 4) { msg('비밀번호는 4자 이상이에요. 안 쓰려면 비워 두세요.'); return; }
+  let last = 0; try { last = +localStorage.getItem(RCOOL) || 0; } catch (e) { last = 0; }
+  if (Date.now() - last < 60000) { msg('방금 올렸어요. 1분 뒤에 다시 올려 주세요.'); return; }
+  SENDING = true; msg('올리는 중…');
+  try {
+    const id = await sb('accord_report_add', { n, t, b, s, pw: p || null });
+    try { localStorage.setItem(RCOOL, String(Date.now())); } catch (e) { /* ignore */ }
+    closeLayer('rform'); toast('제보를 올렸어요. 고마워요!');
+    REP.at = 0; await loadReports(true);
+    if (id) go('notice-report-' + id);
+  } catch (e) { msg(boardErr(e)); }
+  finally { SENDING = false; }
+};
+ACT.rOpen = async (t) => {
+  const id = +t.dataset.id, box = APP.querySelector('#ro-p'), pw = box ? box.value : '';
+  if (!pw) { if (box) box.focus(); return; }
+  try {
+    const r = (await sb('accord_report_open', { rid: id, pw })) || [];
+    if (!r.length) { const m = APP.querySelector('#ro-s'); if (m) m.textContent = '비밀번호가 맞지 않아요.'; return; }
+    REP.opened[id] = r[0]; render(true);
+  } catch (e) { toast(boardErr(e)); }
+};
+KEYS.push((e) => { if (e.key === 'Enter' && e.target && e.target.id === 'ro-p') { e.preventDefault(); const b = APP.querySelector('[data-act="rOpen"]'); if (b) b.click(); return true; } return false; });
+ACT.rDel = async (t) => {
+  const id = +t.dataset.id;
+  if (U.owner && BOARDKEY) {
+    if (!(await ask('이 제보를 지울까요? 되돌릴 수 없어요.', '지우기', true))) return;
+    try { await sb('accord_admin_delete', { k: BOARDKEY, rid: id }); toast('지웠어요.'); } catch (e) { toast(boardErr(e)); return; }
+  } else {
+    const pw = await askPw('글을 쓸 때 넣은 비밀번호를 넣어 주세요.', '지우기');
+    if (pw == null) return;
+    try { if (!(await sb('accord_report_delete', { rid: id, pw }))) { toast('비밀번호가 맞지 않아요.'); return; } toast('지웠어요.'); } catch (e) { toast(boardErr(e)); return; }
+  }
+  delete REP.opened[id]; REP.at = 0; await loadReports(true); go('notice-report');
+};
+ACT.rReply = async (t) => {
+  const id = +t.dataset.id, k = BOARDKEY || (await ensureBoardKey()); if (!k) return;
+  const rep = String((APP.querySelector('#rr-t') || {}).value || ''), done = !!(APP.querySelector('#rr-d') || {}).checked;
+  try { await sb('accord_admin_reply', { k, rid: id, rep, st: done ? 'done' : 'open' }); toast('답변을 저장했어요.'); REP.at = 0; await loadReports(true); }
+  catch (e) { toast(boardErr(e)); }
+};
+ACT.rAdmin = async () => { const k = await ensureBoardKey(); if (k) { REP.at = 0; loadReports(true); } };
+
+/* the SQL the owner runs once in Supabase (SQL Editor → Run). Re-running it is safe and resets the admin key. */
+function boardSQL(adminHash) {
+  return `-- ACCORD 잡담 좋아요 · 오류 제보 설정 (Supabase SQL Editor에서 그대로 실행)
+create extension if not exists pgcrypto with schema extensions;
+
+create table if not exists public.accord_likes (
+  post_id text not null,
+  visitor text not null,
+  created_at timestamptz not null default now(),
+  primary key (post_id, visitor)
+);
+create table if not exists public.accord_reports (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  name text not null default '익명',
+  title text not null,
+  body text not null,
+  secret boolean not null default false,
+  pw_hash text,
+  ip_hash text,
+  status text not null default 'open',
+  reply text,
+  replied_at timestamptz
+);
+create table if not exists public.accord_admin (
+  id int primary key default 1 check (id = 1),
+  key_hash text not null
+);
+alter table public.accord_likes enable row level security;
+alter table public.accord_reports enable row level security;
+alter table public.accord_admin enable row level security;
+revoke all on public.accord_likes, public.accord_reports, public.accord_admin from anon, authenticated;
+
+insert into public.accord_admin (id, key_hash) values (1, '${adminHash}')
+  on conflict (id) do update set key_hash = excluded.key_hash;
+
+create or replace function public.accord_is_admin(k text) returns boolean
+language sql stable security definer set search_path = public, extensions as $$
+  select exists (select 1 from public.accord_admin where key_hash = encode(extensions.digest(coalesce(k, ''), 'sha256'), 'hex'));
+$$;
+
+create or replace function public.accord_ip() returns text
+language sql stable security definer set search_path = public, extensions as $$
+  select encode(extensions.digest(coalesce(
+    nullif(nullif(current_setting('request.headers', true), '')::json->>'cf-connecting-ip', ''),
+    nullif(split_part(coalesce(nullif(current_setting('request.headers', true), '')::json->>'x-forwarded-for', ''), ',', 1), ''),
+    'unknown') || ':accord', 'sha256'), 'hex');
+$$;
+
+create or replace function public.accord_like_counts(ids text[])
+returns table (post_id text, n bigint)
+language sql stable security definer set search_path = public as $$
+  select l.post_id, count(*)::bigint from public.accord_likes l where l.post_id = any (ids[1:200]) group by l.post_id;
+$$;
+
+create or replace function public.accord_like(pid text, vid text, on_ boolean) returns bigint
+language plpgsql security definer set search_path = public as $$
+declare c bigint;
+begin
+  if pid is null or vid is null or pid !~ '^[A-Za-z0-9_-]{1,60}$' or vid !~ '^[A-Za-z0-9_-]{16,64}$' then raise exception 'bad input'; end if;
+  if on_ then
+    if (select count(*) from public.accord_likes where created_at > now() - interval '1 minute') > 300 then raise exception 'busy'; end if;
+    insert into public.accord_likes (post_id, visitor) values (pid, vid) on conflict do nothing;
+  else
+    delete from public.accord_likes where post_id = pid and visitor = vid;
+  end if;
+  select count(*) into c from public.accord_likes where post_id = pid;
+  return c;
+end $$;
+
+create or replace function public.accord_report_add(n text, t text, b text, s boolean, pw text) returns bigint
+language plpgsql security definer set search_path = public, extensions as $$
+declare ip text := public.accord_ip(); rid bigint;
+begin
+  n := left(coalesce(nullif(btrim(n), ''), '익명'), 20);
+  t := btrim(coalesce(t, '')); b := btrim(coalesce(b, ''));
+  if char_length(t) < 1 or char_length(t) > 80 or char_length(b) < 1 or char_length(b) > 3000 then raise exception 'bad input'; end if;
+  if coalesce(s, false) and char_length(coalesce(pw, '')) < 4 then raise exception 'password'; end if;
+  if pw is not null and (char_length(pw) < 4 or char_length(pw) > 64) then raise exception 'password'; end if;
+  if (select count(*) from public.accord_reports where ip_hash = ip and created_at > now() - interval '10 minutes') >= 3 then raise exception 'slow down'; end if;
+  if (select count(*) from public.accord_reports where created_at > now() - interval '1 minute') >= 10 then raise exception 'slow down'; end if;
+  insert into public.accord_reports (name, title, body, secret, pw_hash, ip_hash)
+  values (n, t, b, coalesce(s, false), case when pw is not null then extensions.crypt(pw, extensions.gen_salt('bf', 8)) end, ip)
+  returning id into rid;
+  return rid;
+end $$;
+
+create or replace function public.accord_report_list()
+returns table (id bigint, created_at timestamptz, name text, title text, body text, secret boolean, status text, reply text, replied_at timestamptz, has_pw boolean)
+language sql stable security definer set search_path = public as $$
+  select r.id, r.created_at, r.name,
+         case when r.secret then '' else r.title end,
+         case when r.secret then '' else r.body end,
+         r.secret, r.status,
+         case when r.secret then null else r.reply end,
+         r.replied_at, r.pw_hash is not null
+  from public.accord_reports r order by r.id desc limit 300;
+$$;
+
+create or replace function public.accord_report_open(rid bigint, pw text)
+returns table (id bigint, created_at timestamptz, name text, title text, body text, secret boolean, status text, reply text, replied_at timestamptz, has_pw boolean)
+language sql stable security definer set search_path = public, extensions as $$
+  select r.id, r.created_at, r.name, r.title, r.body, r.secret, r.status, r.reply, r.replied_at, true
+  from public.accord_reports r
+  where r.id = rid and r.pw_hash is not null and r.pw_hash = extensions.crypt(coalesce(pw, ''), r.pw_hash);
+$$;
+
+create or replace function public.accord_report_delete(rid bigint, pw text) returns boolean
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  delete from public.accord_reports r where r.id = rid and r.pw_hash is not null and r.pw_hash = extensions.crypt(coalesce(pw, ''), r.pw_hash);
+  return found;
+end $$;
+
+create or replace function public.accord_admin_list(k text)
+returns table (id bigint, created_at timestamptz, name text, title text, body text, secret boolean, status text, reply text, replied_at timestamptz, has_pw boolean)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.accord_is_admin(k) then raise exception 'not admin'; end if;
+  return query select r.id, r.created_at, r.name, r.title, r.body, r.secret, r.status, r.reply, r.replied_at, r.pw_hash is not null
+    from public.accord_reports r order by r.id desc limit 500;
+end $$;
+
+create or replace function public.accord_admin_reply(k text, rid bigint, rep text, st text) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.accord_is_admin(k) then raise exception 'not admin'; end if;
+  update public.accord_reports set
+    reply = nullif(btrim(left(coalesce(rep, ''), 3000)), ''),
+    replied_at = case when nullif(btrim(coalesce(rep, '')), '') is null then null else now() end,
+    status = case when st in ('open', 'done') then st else status end
+  where id = rid;
+  return found;
+end $$;
+
+create or replace function public.accord_admin_delete(k text, rid bigint) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.accord_is_admin(k) then raise exception 'not admin'; end if;
+  delete from public.accord_reports where id = rid;
+  return found;
+end $$;
+
+create or replace function public.accord_admin_rekey(k text, new_hash text) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.accord_is_admin(k) then return false; end if;
+  if new_hash is null or new_hash !~ '^[0-9a-f]{64}$' then raise exception 'bad input'; end if;
+  update public.accord_admin set key_hash = new_hash where id = 1;
+  return true;
+end $$;
+
+revoke execute on function public.accord_ip() from public, anon, authenticated;
+grant execute on function
+  public.accord_is_admin(text), public.accord_like_counts(text[]), public.accord_like(text, text, boolean),
+  public.accord_report_add(text, text, text, boolean, text), public.accord_report_list(), public.accord_report_open(bigint, text),
+  public.accord_report_delete(bigint, text), public.accord_admin_list(text), public.accord_admin_reply(text, bigint, text, text),
+  public.accord_admin_delete(text, bigint), public.accord_admin_rekey(text, text)
+  to anon, authenticated;
+notify pgrst, 'reload schema';
+`;
+}
+ACT.sbSql = async () => {
+  const k = await ensureBoardKey(); if (!k) return;
+  const sql = boardSQL(await sha256hex(k));
+  try { await navigator.clipboard.writeText(sql); toast('설정 SQL을 복사했어요. Supabase의 SQL Editor에 붙여 넣고 Run을 눌러 주세요.'); }
+  catch (e) {
+    layer('sqlbox', '<div class="dlg" role="dialog" aria-modal="true" aria-label="설정 SQL"><div class="box wide"><p>자동 복사가 막혀 있어요. 아래 글을 모두 골라 복사해 주세요.</p><textarea readonly rows="14" class="sqlta">' + esc(sql) + '</textarea><div class="row"><button class="btn pri" data-act="sqlClose">닫기</button></div></div></div>', 'sqlClose');
+    const ta = LAYER.querySelector('.sqlta'); if (ta) { ta.focus(); ta.select(); }
+  }
+};
+ACT.sqlClose = () => closeLayer('sqlbox');
+ACT.sbCheck = async () => {
+  const st = LAYER.querySelector('[data-st="sbcheck"]'), say = (m) => { if (st) st.textContent = m; };
+  const url = String((LAYER.querySelector('[data-p="sbUrl"]') || {}).value || '').trim(), key = String((LAYER.querySelector('[data-p="sbKey"]') || {}).value || '').trim();
+  const keep = S.board; S.board = { url, key };
+  if (!boardOn()) { S.board = keep; say('주소는 https://○○○.supabase.co 모양이고, 키는 길게 붙여 넣어야 해요.'); return; }
+  say('확인하는 중…');
+  try {
+    const k = BOARDKEY || (await ensureBoardKey());
+    const ok = await sb('accord_is_admin', { k: k || '' });
+    say(ok ? '연결됐어요. 관리 권한도 확인했어요. “반영하기” 다음 “사이트에 저장”을 눌러 주세요.' : '연결은 됐지만 관리 키가 달라요. “설정 SQL 복사”로 받은 SQL을 다시 실행해 주세요.');
+  } catch (e) { say(e && e.status === 404 ? '연결은 됐지만 설정 SQL이 아직 실행되지 않았어요.' : '연결하지 못했어요. 주소와 키를 확인해 주세요. ' + boardErr(e)); }
+  finally { S.board = keep; }
+};
+
+
 /* editor */
 const SW = ['#b8f566', '#9db4ff', '#ff6b4a', '#ff8fc8', '#ffd36b', '#7fe0d0', '#d6a2ff', '#c9ccc3'];
 const IMG_ACCEPT = 'image/png,image/jpeg,image/gif,image/webp';
@@ -1070,7 +1532,8 @@ const KIND = {
   bcut: { list: () => S.bcut.items, first: 1, blank: () => ({ name: '', cat: U.bcut.cat || S.bcut.cats[0] || '', date: today(), note: '', shots: [] }) },
   vol: { list: () => S.archive.vols, blank: () => ({ title: '', cat: U.archive.cat || S.archive.cats[0] || '', date: today(), tags: [], intro: '', color: '#b8f566', shots: [] }) },
   char: { list: () => S.chars, blank: () => { const c = U.memo.cat || S.charCats[0] || ''; return { code: '', name: '', cat: c, role: '', color: catColor(c, S.charCats), img: '', quote: '', chips: [], memos: [], real: '', secrets: [] }; } },
-  wtab: { list: () => S.world.tabs, blank: () => ({ label: '', kind: 'text', items: [] }) }
+  wtab: { list: () => S.world.tabs, blank: () => ({ label: '', kind: 'text', items: [] }) },
+  talk: { list: () => S.talk.posts, first: 1, blank: () => ({ title: '', date: today(), blocks: [{ img: '', text: '' }] }) }
 };
 function schema(k, tab) {
   const date = { k: 'date', l: '날짜', t: 'text', ph: 'YYYY.MM.DD' };
@@ -1090,8 +1553,13 @@ function schema(k, tab) {
     case 'pins': return { title: '지도 핀', fields: [{ k: 'pins', l: '핀', t: 'list', add: '+ 핀', blank: () => ({ id: uid('p'), name: '', sub: '', lon: 146, lat: -26, dir: 'r', color: '#b8f566', desc: '' }), fields: [
       { k: 'name', l: '이름 (영문이 잘 어울려요)', t: 'text' }, { k: 'sub', l: '작은 설명', t: 'text' }, { k: 'lon', l: '경도 (112 ~ 154)', t: 'number' }, { k: 'lat', l: '위도 (-10 ~ -44)', t: 'number' },
       { k: 'dir', l: '이름표 방향', t: 'select', noEmpty: 1, opts: () => [['r', '오른쪽'], ['l', '왼쪽'], ['t', '위'], ['b', '아래']] }, { k: 'color', l: '색', t: 'color' }, { k: 'desc', l: '설명', t: 'textarea', rows: 3 }] }] };
+    case 'talk': return { title: '잡담', fields: [{ k: 'title', l: '제목', t: 'text', req: 1 }, date,
+      { k: 'blocks', l: '내용 (글과 사진을 순서대로)', t: 'list', add: '+ 글 칸 추가', bulk: 1, blank: () => ({ img: '', text: '' }), fields: [{ k: 'text', l: '글', t: 'textarea', rows: 6 }, { k: 'img', l: '사진 (선택)', t: 'image', max: 2000 }] }] };
     case 'site': return { title: '사이트 · BGM', fields: [{ k: 'name', l: '사이트 이름 (로고)', t: 'text', req: 1 }, { k: 'sub', l: '로고 옆 작은 글씨', t: 'text' }, { k: 'motto', l: '슬로건', t: 'text' }, { k: 'bt', l: 'BGM 제목', t: 'text' }, { k: 'ba', l: 'BGM 제목 아래 작은 글씨', t: 'text' },
-      { k: 'bgm', l: 'BGM 파일', t: 'music', hint: 'mp3 · m4a · ogg · wav 같은 소리 파일을 올릴 수 있어요 (25MB까지). 수노에서 받은 mp3를 그대로 올리면 돼요.' }, { k: 'yt', l: '유튜브 링크 (선택)', t: 'text', ph: 'https://youtu.be/…', hint: '파일이 없을 때는 이 링크로 들으러 가요.' }].concat(WORDS.map((w, i) => (w[0] ? { k: 'w' + i, l: w[1], t: 'text', ph: w[2] } : { t: 'h', l: w[1] }))) };
+      { k: 'bgm', l: 'BGM 파일', t: 'music', hint: 'mp3 · m4a · ogg · wav 같은 소리 파일을 올릴 수 있어요 (25MB까지). 수노에서 받은 mp3를 그대로 올리면 돼요.' }, { k: 'yt', l: '유튜브 링크 (선택)', t: 'text', ph: 'https://youtu.be/…', hint: '파일이 없을 때는 이 링크로 들으러 가요.' },
+      { t: 'h', l: '잡담 좋아요 · 오류 제보 연결 (Supabase)' }, { t: 'sbhelp' },
+      { k: 'sbUrl', l: 'Project URL', t: 'text', ph: 'https://○○○○.supabase.co' }, { k: 'sbKey', l: 'anon public 키 (또는 sb_publishable_로 시작하는 키)', t: 'text', ph: 'eyJ… 또는 sb_publishable_…', hint: '공개해도 되는 키예요. secret / service_role 키는 넣지 마세요.' }, { t: 'sbtools' }]
+      .concat(WORDS.map((w, i) => (w[0] ? { k: 'w' + i, l: w[1], t: 'text', ph: w[2] } : { t: 'h', l: w[1] }))) };
   }
   return null;
 }
@@ -1107,6 +1575,8 @@ function defAt(p) {
 }
 function fld(f, o, path) {
   if (f.t === 'h') return '<p class="fsec">' + esc(f.l) + '</p>';
+  if (f.t === 'sbhelp') return '<ol class="lgs sbh"><li><a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer">Supabase ↗</a>에 깃허브 계정으로 가입하고 <b>New project</b>를 만들어요. (Region은 Seoul)</li><li>아래 <b>설정 SQL 복사</b>를 누르고, Supabase 왼쪽 메뉴 <b>SQL Editor</b>에 붙여 넣어 <b>Run</b>을 눌러요.</li><li><b>Project Settings → API</b>(또는 Connect)에서 <b>Project URL</b>과 <b>anon public</b> 키를 복사해 아래 칸에 붙여 넣어요.</li><li><b>연결 확인</b> → <b>반영하기</b> → <b>사이트에 저장</b>.</li></ol>';
+  if (f.t === 'sbtools') return '<div class="fld"><div class="ed"><button type="button" class="btn sm" data-act="sbSql">설정 SQL 복사</button><button type="button" class="btn sm" data-act="sbCheck">연결 확인</button></div><span class="hint" data-st="sbcheck">' + (boardOn() ? '지금 연결돼 있어요.' : '아직 연결 전이에요.') + '</span></div>';
   const v = o[f.k], id = 'f-' + path.replace(/\./g, '-'), ep = esc(path), dp = ' id="' + id + '" data-in="f" data-p="' + ep + '"';
   const hint = f.hint ? '<span class="hint">' + esc(f.hint) + '</span>' : '';
   const wrap = (inner, span) => '<div class="fld">' + (span ? '<span class="lb">' + esc(f.l) + '</span>' : '<label for="' + id + '">' + esc(f.l) + (f.req ? ' *' : '') + '</label>') + inner + hint + '</div>';
@@ -1147,7 +1617,7 @@ function openForm(k, id, tid) {
     item = pr[1] ? tab.memos.find((x) => x.id === pr[1]) : { t: '', blocks: [{ img: '', text: '' }] };
   } else if (KIND[k]) item = id ? KIND[k].list().find((x) => x.id === id) : KIND[k].blank();
   else if (k === 'site') {
-    item = { name: S.site.name, sub: S.site.sub, motto: S.site.motto, bt: S.bgm.title, ba: S.bgm.artist, bgm: S.bgm.asset, yt: S.bgm.youtube };
+    item = { name: S.site.name, sub: S.site.sub, motto: S.site.motto, bt: S.bgm.title, ba: S.bgm.artist, bgm: S.bgm.asset, yt: S.bgm.youtube, sbUrl: S.board.url, sbKey: S.board.key };
     WORDS.forEach((w, i) => { if (w[0]) item['w' + i] = T(w[0], w[2]); });
   }
   else if (k === 'whead') item = { lead: S.world.lead, meta: S.world.meta };
@@ -1297,8 +1767,16 @@ ACT.formApply = () => {
   const d = F.d;
   for (const f of F.sch.fields) if (f.req && !String(d[f.k] == null ? '' : d[f.k]).trim()) { toast('“' + f.l + '” 칸을 채워 주세요.'); const i = LAYER.querySelector('[data-p="' + f.k + '"]'); if (i) i.focus(); return; }
   trimAll(d);
+  if (F.k === 'talk') d.blocks = (d.blocks || []).filter((b) => b.img || String(b.text || '').trim());
   if (F.k === 'site') {
     if (d.yt && !okUrl(d.yt)) { toast('유튜브 링크는 https:// 로 시작해야 해요.'); return; }
+    const nb = { url: String(d.sbUrl || '').replace(/\/+$/, ''), key: String(d.sbKey || '').replace(/\s+/g, '') };
+    if (nb.url || nb.key) {
+      if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(nb.url)) { toast('Project URL은 https://○○○○.supabase.co 모양이에요.'); return; }
+      if (!/^[A-Za-z0-9._-]{20,}$/.test(nb.key) || /^sb_secret_/i.test(nb.key)) { toast('anon public 키(또는 sb_publishable_ 키)를 붙여 넣어 주세요. secret 키는 안 돼요.'); return; }
+      if (/^eyJ/.test(nb.key)) { try { const pl = JSON.parse(atob(nb.key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); if (pl.role && pl.role !== 'anon') { toast('service_role 키 말고 anon public 키를 넣어 주세요.'); return; } } catch (e) { /* not a readable token; let the server decide */ } }
+    }
+    if (nb.url !== S.board.url || nb.key !== S.board.key) { S.board = nb; REP.list = null; REP.admin = null; REP.at = 0; }
     S.site.name = d.name; S.site.sub = d.sub; S.site.motto = d.motto;
     S.bgm.title = d.bt; S.bgm.artist = d.ba; S.bgm.asset = d.bgm || ''; S.bgm.youtube = d.yt || '';
     if (AUD && AUD.dataset.id !== S.bgm.asset) { AUD.pause(); AUD = null; }
@@ -1358,7 +1836,7 @@ ACT.del = async (t) => {
   if (j < 0) return;
   list.splice(j, 1);
   markDirty();
-  if (CUR.sub === iid && (k === 'notice' || k === 'vol' || k === 'bcut')) { go(CUR.page); return; }
+  if (CUR.sub === iid && (k === 'notice' || k === 'vol' || k === 'bcut' || k === 'talk')) { go(CUR.page); return; }
   render(true);
 };
 ACT.mv = (t) => {
