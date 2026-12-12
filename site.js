@@ -787,7 +787,7 @@ PAGES.home = {
       '<p class="slogan mono">' + tx('home.year', 'YEAR 2201 · FORMER AUSTRALIA') + '<b>' + esc(S.site.motto) + '</b></p></header>' +
       '<button class="menu-tab" data-act="menu" aria-haspopup="dialog"><span class="px">' + esc(T('menu.tab', 'MENU')) + '</span><span class="v">' + esc(T('menu.tab2', '메뉴')) + '</span></button>' +
       '<div class="hero"><aside class="side"><dl class="mono">' + tx('home.k1', 'SEA', 'dt') + tx('home.v1', 'DEAD · 오염', 'dd') + tx('home.k2', 'LAND', 'dt') + tx('home.v2', 'ASH · 잿빛', 'dd') + tx('home.k3', 'GREEN', 'dt') + tx('home.v3', 'ACCORD · 마지막 땅', 'dd', 'l') + '</dl>' + player() + '</aside>' +
-      '<div class="gw"><canvas class="pix" id="globe" width="200" height="160" role="img" aria-label="천천히 도는 도트 지구. 바다와 땅은 잿빛으로 오염됐고 오스트레일리아만 초록빛으로 반짝인다. 반짝이는 땅을 누르면 세계관으로 이동한다."></canvas></div>' + co + '</div>' +
+      '<div class="gw"><canvas class="pix" id="globe" width="200" height="160" role="img" aria-label="천천히 도는 도트 지구. 바다와 땅은 잿빛으로 오염됐고 오스트레일리아만 초록빛으로 반짝인다. 반짝이는 땅을 누르면 세계관으로 이동한다."></canvas><div class="gw-player">' + player() + '</div></div>' + co + '</div>' +
       '<p class="big px" aria-hidden="true">' + esc(S.site.name) + '/<i></i></p><h1 class="sr">' + esc(S.site.title) + '</h1></div>';
   },
   mount() {
