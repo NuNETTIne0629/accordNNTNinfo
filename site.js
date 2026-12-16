@@ -29,6 +29,36 @@ function tx(k, d, tag, cls) {
 }
 function setText(k, v) { v = String(v || '').replace(/\s+/g, ' ').trim(); if (!v || v === TD[k]) delete S.text[k]; else S.text[k] = v; markDirty(); }
 
+// The radio on the first page: every series is a channel and every standalone bot a short wave.
+// A channel's number is its first public date; the owner edits all of this on the site.
+function radioDefaults() {
+  const CD = 'https://caveduck.io/ko/characters/', TP = 'https://teapotchat.com/character/';
+  const ch = (name, tp, cd) => ({ name, tp: tp ? TP + tp : '', cd: cd ? CD + cd : '' });
+  const series = (id, date, name, color, wave, rep, head, desc, quote, meta, tag, enter, chars) => ({ id, kind: 'series', date, name, color, wave, rep, head, desc, quote, meta, tag, enter, chars });
+  const short = (id, date, name, desc, tp, cd) => ({ id, kind: 'short', date, name, color: '', wave: 'blip', rep: '', head: '', desc, quote: '', meta: '', tag: [], enter: '', chars: [ch(name, tp, cd)] });
+  return [
+    series('ch-ineung', '2026.06.02', '이능(異能)사회', '#5cc8ff', 'sine', '현무', 'FIRST WORLD · 21C · KOREA', '영물, 수인, 인간이 복작복작 사는 초능력 21세기. 한국의 대영물들과 우당탕탕 로코.', '', '', ['SPIRITS, BEASTS', 'AND HUMANS', 'LIVE NEXT DOOR.'], '', [
+      ch('현무', '', 'd4f19329-8558-418d-b96e-df63aa1bff66'), ch('백호', '', '3cd16b61-512a-459d-b686-5fb8402df2a4'), ch('청룡', '', '6d749209-e639-40af-9262-4ceaf946ea7b'),
+      ch('해태', '', 'ad1e3cf5-ee20-45c4-8619-a29f994a5de5'), ch('주작', '', 'da6ec8f6-bdf7-4956-8354-f625838f1e79'), ch('사이비vs공무원', '', '359a3f45-8adc-4dd1-8737-93d81aa867a1')]),
+    short('sw-election', '2026.06.11', '돌격! 회장선거 대작전!', '이게 K-하이틴이다! (절망편)', '', 'f61156c3-d391-4c02-8d97-288451cd802e'),
+    short('sw-sleep', '2026.07.18', '입면성 유영증후군', '영원히 잠드는 것이 꼭 나쁜 선택은 아닐지도 모른다', '', '5681cd5d-448c-454d-ae03-84c5dae329d7'),
+    series('ch-mf', '2026.07.23', 'M.F.', '#ff6b5e', 'voice', '링', '2100 · BOSTON · POCHEON · BASEL', '좀비로 뒤덮인 2100년. 아직 살아 있는 사람들의 무전이 잡혀요.', '“저기, 거기 누구 살아있어?”', '절대재능 재단 준비 중', ['THE CITIES FELL,', 'THE RADIO HISSES.', 'IS ANYONE ALIVE?'], '', [
+      ch('링', '', '9be4d951-c390-4072-bd7e-d15892da38d0'), ch('테오', '', '9377117a-5eb3-4887-97ee-d47eee20489d'), ch('Mommy', '', '29d79bdd-577b-42a9-b2f6-93d0524f2111'),
+      ch('대장', '', 'c1c4bb8d-2dad-4ba8-82ed-d720bcebfc22'), ch('후유키', '', '4ee51e70-fa45-4546-bdeb-0db81e460f95'), ch('허니', '', 'a3340052-bba3-4bf1-804a-4a4c15ae9702'),
+      ch('████.██ MHz', '', '88334300-a7c5-451e-b3ab-153b526a1354')]),
+    series('ch-legacy', '2026.09.10', '오래된 유산', '#e7b25a', 'square', 'MENDEX', '침묵력 273 (서기 2218) · NODIA · ENOCH', '신이 죽은 스팀펑크 세계. 에테르가 전기를 먹어 버려서 증기기관으로 돌아갔어요.', '', 'A HOUSE IN ENOCH', ['GOD IS DEAD.', 'THE PRAYERS STILL COME.', 'NO ANGEL. NO DEVIL.'], '', [
+      ch('MENDEX', '', '155d9b59-5771-4b38-b3c5-d532a3fde2c8'), ch('AXIOM', '', 'ea4c6654-cb2a-4673-834f-8671675cedc6')]),
+    short('sw-six', '2026.09.14', '우리는 여섯이다', '믿을 것은 그것뿐이다', '', '7afa9700-a51e-46c5-abe3-142138fa7fcb'),
+    series('ch-accord', '2026.10.03', 'ACCORD', '#b8f566', 'saw', 'Valentine', '2201 · FORMER AUSTRALIA', '구 오스트레일리아 대륙, 2201년. 마지막으로 남은 땅에 세운 나라.', '', '', ['THE SEA IS DEAD,', 'THE LAND IS ASH.', 'ONE GREEN REMAINS.'], '#world', [
+      ch('Valentine', '7u0xviO6DSDjvuu4Sv6A', 'ba7929da-7294-449f-858c-14af8f647e5b'), ch('Jackpot', 'mBRHKDMhG4o25nlOjQAc', ''), ch('HOUND-13', 'oKlkvuvinLstx0FT8Ff2', ''),
+      ch('VULTURE-66', 'sBKjjp27kkk1qXoSgGZA', ''), ch('Baël', 'kxZXdfhg4CgFVaRP6zjb', ''), ch('Christmas', 'q47kDF0M9F5oayZPXGmE', ''), ch('Peace', 'oNZFLL8u09AWzhshjeBY', ''),
+      ch('RAVEN-39', '5xlkINh23bJ6Juhl4jc3', ''), ch('SHRIKE-1', 'H74pgfLVP2dMls3Xcqf2', ''), ch('EROS', 'aonx0KLs3I4FJqpHe48o', '')]),
+    short('sw-butcher', '2026.10.06', '인간정육점에 어서오세요', '', 'FlqAv8yaHo5yRjeFWm85', ''),
+    short('sw-hero', '2026.11.09', '한국형 히어로 시뮬레이터[21人]', '한국인의 얼, 그것은 조뺑이치기', 'RppSsVK4IEMz3xJDOEs1', ''),
+    short('sw-womb', '2026.12.01', 'HOTEL THE WOMB', '메이드님! 인외들의 피로를 풀어주세요!', 'mzCGXtG90dTXnYjFKYMf', 'abd586ed-574f-46e6-afdf-21c1d26d878d')
+  ];
+}
+
 function normalize(s) {
   s = s && typeof s === 'object' && !Array.isArray(s) ? s : {};
   const obj = (o, k) => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = {}; return o[k]; };
@@ -42,7 +72,19 @@ function normalize(s) {
     return o[k];
   };
   const tt = obj(s, 'text'); Object.keys(tt).forEach((k) => { if (typeof tt[k] !== 'string') delete tt[k]; });
-  const site = obj(s, 'site'); str(site, 'name', 'ACCORD'); str(site, 'sub', '제작 사담'); str(site, 'title', 'ACCORD 제작 사담'); str(site, 'motto', 'The sea is dead. Only remains below the blue.');
+  const site = obj(s, 'site'); str(site, 'name', 'NNTN'); str(site, 'sub', '세계선 아카이브'); str(site, 'title', 'NNTN 세계선 아카이브'); str(site, 'motto', 'The sea is dead. Only remains below the blue.');
+  if (!(s.v >= 2)) { // v2: the site became the home of every worldline, not only ACCORD
+    if (site.name === 'ACCORD' && site.title === 'ACCORD 제작 사담') { site.name = 'NNTN'; site.title = 'NNTN 세계선 아카이브'; }
+    s.v = 2;
+  }
+  const rd = obj(s, 'radio');
+  if (!Array.isArray(rd.items)) rd.items = radioDefaults();
+  objs(rd, 'items', 'ch').forEach((x) => {
+    x.kind = x.kind === 'series' ? 'series' : 'short';
+    ['date', 'name', 'color', 'head', 'desc', 'quote', 'rep', 'meta', 'enter'].forEach((k) => str(x, k, ''));
+    str(x, 'wave', 'sine'); strs(x, 'tag');
+    x.chars = arr(x, 'chars').filter((c) => c && typeof c === 'object').map((c) => ({ name: typeof c.name === 'string' ? c.name : '', tp: typeof c.tp === 'string' ? c.tp : '', cd: typeof c.cd === 'string' ? c.cd : '' }));
+  });
   const bgm = obj(s, 'bgm'); str(bgm, 'title', 'ACCORD Theme'); str(bgm, 'artist', 'made with Suno'); str(bgm, 'asset', ''); str(bgm, 'youtube', '');
   const w = obj(s, 'world'); str(w, 'lead', ''); w.meta = arr(w, 'meta').filter((m) => typeof m === 'object'); objs(w, 'pins', 'pin');
   objs(w, 'tabs', 'tab').forEach((t) => { str(t, 'label', '새 탭'); str(t, 'kind', 'text'); objs(t, 'items', 'i'); });
@@ -81,13 +123,13 @@ let SAVED = JSON.stringify(S);
 let SHA = '', READY = false, TOKEN = '';
 try { TOKEN = localStorage.getItem(TKEY) || sessionStorage.getItem(TKEY) || ''; } catch (e) { TOKEN = ''; }
 
-const U = { edit: false, owner: false, dirty: false, saving: false, notice: { cat: '' }, bcut: { cat: '', sel: '' }, archive: { cat: '' }, memo: { cat: '', id: '' }, secret: { cat: '', id: '', open: {} }, world: { tab: '' } };
+const U = { edit: false, owner: false, dirty: false, saving: false, radio: { f: 0, scanned: false, target: '' }, notice: { cat: '' }, bcut: { cat: '', sel: '' }, archive: { cat: '' }, memo: { cat: '', id: '' }, secret: { cat: '', id: '', open: {} }, world: { tab: '' } };
 const PAGES = {}, ACT = {}, IN = {}, CH = {}, STOP = [];
 
 const APP = document.getElementById('app') || document.body.appendChild(document.createElement('div'));
 APP.innerHTML = '<div id="view"></div><div id="ui"></div><div id="layer"></div><div id="toast" aria-live="polite"></div>';
 const VIEW = APP.querySelector('#view'), UI = APP.querySelector('#ui'), LAYER = APP.querySelector('#layer'), TOAST = APP.querySelector('#toast');
-VIEW.innerHTML = '<div class="boot" role="status">ACCORD</div>';
+VIEW.innerHTML = '<div class="boot" role="status">NNTN</div>';
 
 /* routing */
 let CUR = { page: '', sub: '' };
@@ -109,7 +151,7 @@ function render(keep) {
   try { VIEW.innerHTML = P.render(r.sub); if (P.mount) P.mount(r.sub); }
   catch (e) { VIEW.innerHTML = '<div class="wrap"><div class="empty"><span class="px">ERROR</span><span>화면을 그리지 못했어요. 새로고침해 주세요.</span></div></div>'; if (window.console) console.error(e); }
   document.body.classList.toggle('editing', U.edit);
-  syncBgm();
+  if (S.site.title) document.title = S.site.title;
   renderUI();
   if (moved && !keep) window.scrollTo(0, 0);
   if (fk && (!moved || keep)) {
@@ -121,15 +163,10 @@ window.addEventListener('hashchange', () => { if (!READY) return; render(); if (
 
 /* shared markup */
 const LOGO = '<svg width="18" height="18" viewBox="0 0 9 9" aria-hidden="true"><path d="M2 0h5v1h1v1h1v5h-1v1h-1v1h-5v-1h-1v-1h-1v-5h1v-1h1z" fill="#3a3f3a"></path><rect x="5" y="4" width="2" height="3" fill="#b8f566"></rect></svg>';
-const NAVS = [['world', '00', '세계관'], ['notice', '01', '공지'], ['bcut', '02', 'B컷'], ['archive', '03', '짤뽑'], ['memo', '04', '잡설정'], ['secret', '05', '비설'], ['talk', '06', '잡담']];
-function bgmMini() {
-  if (S.bgm.asset) return '<button class="bgm-mini" data-act="bgm" aria-label="BGM 재생/정지"><i>♪</i><span class="bgm-st">BGM</span></button>';
-  const y = okUrl(S.bgm.youtube);
-  return y ? '<a class="bgm-mini" href="' + esc(y) + '"><i>♪</i>BGM ↗</a>' : '<a class="bgm-mini" href="#"><i>♪</i>BGM</a>';
-}
+const NAVS = [['world', '00', 'ACCORD'], ['notice', '01', '공지'], ['bcut', '02', 'B컷'], ['archive', '03', '짤뽑'], ['memo', '04', '잡설정'], ['secret', '05', '비설'], ['talk', '06', '잡담']];
 function nav(cur) {
   return '<header class="nav"><a class="logo" href="#" aria-label="메인으로">' + LOGO + '<b>' + esc(S.site.name) + '</b><span>' + esc(S.site.sub) + '</span></a>' +
-    '<nav class="links" aria-label="주요 메뉴">' + NAVS.map(([k, n, l]) => '<a href="#' + k + '"' + (k === cur ? ' aria-current="page"' : '') + '><i>' + n + '</i>' + esc(T('nav.' + k, l)) + '</a>').join('') + '</nav>' + bgmMini() + '</header>';
+    '<nav class="links" aria-label="주요 메뉴">' + NAVS.map(([k, n, l]) => '<a href="#' + k + '"' + (k === cur ? ' aria-current="page"' : '') + '><i>' + n + '</i>' + esc(T('nav.' + k, l)) + '</a>').join('') + '</nav></header>';
 }
 // o.k names the page: its eyebrow, titles, description and meta labels then become editable wording.
 function head(o) {
@@ -140,7 +177,7 @@ function head(o) {
 function admLink() { return U.owner ? '<button class="lnk" data-act="logout">관리자 로그아웃</button>' : ''; }
 function foot(nx) {
   const a = (href, key, d) => (U.edit ? tx(key, d, 'span', 'ftx') : '<a href="' + href + '">' + esc(T(key, d)) + '</a>');
-  return '<footer class="foot">' + a('#', 'foot.back', '← 지구로 돌아가기') + a('#' + nx[0], 'foot.' + CUR.page + '.next', nx[1] + ' →') + '</footer>' + (U.owner ? '<p class="adm">' + admLink() + '</p>' : '');
+  return '<footer class="foot">' + a('#', 'foot.back', '← 무전기로 돌아가기') + a('#' + nx[0], 'foot.' + CUR.page + '.next', nx[1] + ' →') + '</footer>' + (U.owner ? '<p class="adm">' + admLink() + '</p>' : '');
 }
 function edBtns(k, id, move) {
   if (!U.edit) return '';
@@ -206,35 +243,6 @@ ACT.askYes = () => { closeLayer('ask'); const r = ASKRES; ASKRES = null; if (r) 
 ACT.askNo = () => { closeLayer('ask'); const r = ASKRES; ASKRES = null; if (r) r(false); };
 ACT.lbx = (t) => { const id = t.dataset.img; if (!id) return; layer('lbx', '<div class="lbx" data-act="lbxClose" role="dialog" aria-label="크게 보기"><figure style="margin:0"><img src="' + esc(BLOB(id)) + '" alt="' + esc(t.dataset.cap || '') + '">' + (t.dataset.cap ? '<p>' + esc(t.dataset.cap) + '</p>' : '') + '</figure></div>'); };
 ACT.lbxClose = () => closeLayer('lbx');
-
-/* BGM */
-let AUD = null;
-function bgmAudio() {
-  if (!S.bgm.asset) return null;
-  if (!AUD || AUD.dataset.id !== S.bgm.asset) {
-    if (AUD) AUD.pause();
-    AUD = new Audio(BLOB(S.bgm.asset));
-    AUD.dataset.id = S.bgm.asset; AUD.loop = true; AUD.preload = 'none';
-    ['play', 'pause', 'ended', 'error'].forEach((ev) => AUD.addEventListener(ev, syncBgm));
-    AUD.addEventListener('timeupdate', bgmProg);
-  }
-  return AUD;
-}
-ACT.bgm = async () => {
-  const a = bgmAudio();
-  if (!a) { toast(okUrl(S.bgm.youtube) ? '테마송은 유튜브 링크로 들을 수 있어요.' : '아직 등록된 BGM이 없어요.'); return; }
-  try { if (a.paused) await a.play(); else a.pause(); }
-  catch (e) { toast('재생하지 못했어요. 잠시 뒤 다시 눌러 주세요.'); }
-  syncBgm();
-};
-function bgmProg() { const p = AUD && AUD.duration ? AUD.currentTime / AUD.duration * 100 : 0; APP.querySelectorAll('.prog i').forEach((n) => { n.style.width = p.toFixed(1) + '%'; }); }
-function syncBgm() {
-  const on = !!(AUD && !AUD.paused);
-  APP.dataset.playing = on ? '1' : '0';
-  APP.querySelectorAll('.bgm-st').forEach((n) => { n.textContent = on ? 'playing' : 'BGM'; });
-  APP.querySelectorAll('.disc[data-act="bgm"]').forEach((n) => { n.setAttribute('aria-label', on ? 'BGM 일시정지' : 'BGM 재생'); n.setAttribute('aria-pressed', String(on)); });
-  bgmProg();
-}
 
 /* github: content lives in data/site.json, uploads in media/ */
 const b64dec = (b) => new TextDecoder().decode(Uint8Array.from(atob(String(b || '').replace(/\s/g, '')), (c) => c.charCodeAt(0)));
@@ -330,7 +338,7 @@ function renderUI() {
   if (!U.owner) { UI.innerHTML = ''; return; }
   if (!U.edit) { UI.innerHTML = '<button class="etog" data-act="editOn">✎ EDIT' + (U.dirty ? ' · 저장 안 함' : '') + '</button>'; return; }
   UI.innerHTML = '<div class="ebar" role="region" aria-label="편집 도구"><span class="st">편집 모드 · ' + (U.dirty ? '<b>저장 안 한 변경 있음</b>' : '변경 없음') + '</span>' +
-    '<button class="btn sm" data-act="siteForm">사이트·BGM</button><button class="btn sm" data-act="revert"' + (U.dirty ? '' : ' disabled') + '>되돌리기</button>' +
+    '<button class="btn sm" data-act="siteForm">사이트 설정</button><button class="btn sm" data-act="revert"' + (U.dirty ? '' : ' disabled') + '>되돌리기</button>' +
     '<button class="btn sm" data-act="editOff">편집 끄기</button><button class="btn sm pri" data-act="save"' + (U.dirty && !U.saving ? '' : ' disabled') + '>' + (U.saving ? '저장 중…' : '사이트에 저장') + '</button></div>';
 }
 ACT.editOn = () => { if (!U.owner) return; U.edit = true; render(true); };
@@ -473,7 +481,7 @@ ACT.setupGo = async () => {
     if (change) {
       const nk = await deriveBoardKey(p1), board = await boardRekey(nk);
       closeLayer('login'); leaveAdminHash(); render(true);
-      toast('비밀번호를 바꿨어요. 1~2분 뒤부터 다른 기기에서도 새 비밀번호로 로그인돼요.' + (board === false ? ' 제보 관리는 사이트·BGM 창의 “설정 SQL 복사”를 한 번 더 실행해 주세요.' : ''));
+      toast('비밀번호를 바꿨어요. 1~2분 뒤부터 다른 기기에서도 새 비밀번호로 로그인돼요.' + (board === false ? ' 제보 관리는 사이트 설정 창의 “설정 SQL 복사”를 한 번 더 실행해 주세요.' : ''));
       return;
     }
     await finishLogin(t, keep, p1);
@@ -494,19 +502,9 @@ ACT.logout = async () => {
 };
 
 
-/* pixel globe */
+/* pixel helpers */
 const hx = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-const GP = {
-  p: [
-    ['#0b100f', '#121a17', '#18231f', '#1f2c26'], ['#0f140d', '#182113', '#212d18', '#2b3a1d'], ['#0e0c0a', '#171410', '#201b15', '#2a231b'],
-    ['#222220', '#46463f', '#6b6b63', '#94938a'], ['#191816', '#312f2b', '#48453f', '#615d55'], ['#2a2a27', '#56564f', '#7f7f76', '#abaa9f'],
-    ['#0d2a10', '#1c5420', '#34862b', '#6cc43d'], ['#12340f', '#2a6a1f', '#4fa432', '#93dc4f'], ['#232422', '#55574f', '#83857c', '#b1b2a8'],
-    ['#051c22', '#092f38', '#0d4552', '#156473'], ['#0b1817', '#102523', '#15322f', '#1c423b']
-  ].map((a) => a.map(hx)),
-  smog: ['#1d1d18', '#34332a', '#4d4a3b', '#68644f'].map(hx), bg: ['#121512', '#171a16', '#1d211c'].map(hx),
-  ring: hx('#121410'), rimL: hx('#9c9369'), rimD: hx('#34322a'), white: hx('#f6ffe0'), lime: hx('#c8ff7a'), mark: hx('#b8f566'), markD: hx('#7fae45')
-};
 const ghash = (x, y, s) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1442695041)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
 const inPoly = (x, y, a) => {
   let ins = false;
@@ -517,190 +515,6 @@ const inPoly = (x, y, a) => {
   return ins;
 };
 const bbox = (a) => { let x0 = 999, x1 = -999, y0 = 999, y1 = -999; for (let i = 0; i < a.length; i += 2) { x0 = Math.min(x0, a[i]); x1 = Math.max(x1, a[i]); y0 = Math.min(y0, a[i + 1]); y1 = Math.max(y1, a[i + 1]); } return { a, x0, x1, y0, y1 }; };
-let GLOBE = null;
-function globeBuild() {
-  const W = 240, H = 120, S = 1.5, BW = 200, BH = 160, CX = 100, CY = 82, R = 72;
-    const D = [
-      [1, [-168,65.6,-165,68,-162,70,-156.5,71.3,-150,70.4,-141,69.7,-135,69.2,-128,70,-120,69,-115,68.5,-108,68.2,-100,67.8,-96,68.5,-94,71.5,-89,69,-85,69.5,-82,68,-81.5,66.5,-84,65.5,-86,64,-90,63.8,-94,61,-94.5,59,-92.5,57,-88,56,-85,55.2,-82.5,55,-82,53,-80,51.5,-79,54.5,-77,56.5,-77,58.5,-78,60.5,-78,62.3,-74,62.2,-71,61.2,-69.5,59,-66,58.8,-64.5,60.3,-61.5,56.5,-58,54,-56,52,-59,50.2,-64,50.2,-66,49.2,-64.5,48.5,-64.5,46.5,-61,45.6,-63.5,44.6,-65.8,43.7,-66.5,44.8,-67.5,44.5,-70,43.6,-70.5,41.8,-72,41.2,-74,40.5,-75,38.8,-76,37,-75.6,35.3,-77.5,34.5,-79,33.4,-81,31.6,-81.2,29.5,-80.1,26.8,-80.4,25.2,-81.2,25.4,-82.7,28,-84,30,-86,30.4,-88.5,30.4,-89.5,29.1,-91,29.3,-94,29.6,-97.2,27.6,-97.5,25,-97.5,22.5,-96,19.2,-94.5,18.2,-91.5,18.6,-90.4,21,-87.1,21.5,-87.6,18.5,-88.3,16.2,-86,15.9,-83.3,15,-83.6,11.5,-83,10,-81.5,8.9,-79.6,9.6,-77.4,8.6,-78.2,7.5,-80,7.3,-80.4,8.2,-82,8.2,-83.7,8.6,-85.7,10.2,-87.5,12.9,-89.5,13.5,-91.5,14,-93.5,15.8,-95.5,15.7,-98,16.2,-101,17.3,-105.5,19.8,-105.4,21.5,-106.5,23.3,-108.5,25.5,-110.5,27.8,-112.2,29.4,-114.6,31.6,-114.1,29.5,-112.6,27.4,-111.5,25.8,-110.3,24.1,-109.6,23.1,-110.6,23.8,-112.1,25.2,-112.5,26.8,-114.2,28,-115.1,29.6,-116.4,31.3,-117.1,32.6,-118.4,34,-120.6,34.6,-121.9,36.6,-122.5,37.8,-123.7,39.3,-124.2,40.4,-124.4,43,-124,46.3,-124.7,48.4,-123.1,48.3,-124.9,49.9,-127.5,50.8,-128,52,-130.5,54.4,-132.5,56.5,-134.5,58.1,-136.6,58.3,-139.8,59.8,-143,60.1,-146.5,60.8,-149.5,59.8,-152.3,59.3,-154,58.5,-156.3,57.3,-158.6,56,-162,55,-164.5,54.4,-161.5,55.9,-158,57.5,-157.7,58.7,-160,58.6,-162.2,58.7,-164.7,60.3,-165.2,61.4,-165,62.6,-163.8,63.2,-161.2,63.6,-161,64.5,-163.8,64.6,-166.2,64.6]],
-      [1, [-90,72,-85,73.6,-80,73.8,-76,72.6,-71,71,-67.5,69.6,-66,67.8,-62,66.8,-63.5,64.8,-65,63.2,-68,62.5,-71.5,63,-73,64.5,-76.5,64.3,-78,64.8,-77.5,66.5,-74,67.6,-78,69.5,-82,69.8,-86,70.4]],
-      [1, [-118,73.2,-112,73.4,-105,73.2,-101.5,70.5,-104,68.9,-110,68.6,-116,69.2,-119,71.2]],
-      [1, [-125.5,71.8,-123.5,74.3,-118.5,74.6,-115.5,73.6,-119,71.4]],
-      [1, [-96,77,-90,76.6,-82,76.4,-80,74.6,-92,74.6,-96,75.5]],
-      [1, [-92,78.5,-83,77.2,-77,78.5,-74,80,-62,82.4,-70,83,-82,82.8,-92,81.3,-95,79.5]],
-      [1, [-24,65.5,-22,66.5,-18,66.2,-15,66.4,-13.5,65.2,-15,64.3,-18.5,63.4,-22,63.8]],
-      [1, [-59.3,47.6,-56,49.8,-55.5,51.6,-53.6,49.2,-52.7,47.6,-53.6,46.6,-56,47.6]],
-      [1, [-84.9,21.9,-82,23.1,-80,23.1,-77,21.8,-74.2,20.2,-77.5,19.9,-78.5,21.5,-81.8,22.2]],
-      [1, [-74.4,18.5,-72.8,19.9,-70,19.7,-68.4,18.5,-71.5,17.6,-74.4,18.3]],
-      [1, [-77.4,8.6,-76,9.4,-75.5,10.7,-74.2,11.3,-72.2,12.3,-71.6,11.2,-70,11.4,-68.3,10.5,-66,10.6,-64,10.7,-61.8,10.7,-61,10,-60,8.6,-58.5,7.3,-57,6,-55,5.9,-53,5.6,-51.6,4.2,-51,3,-50,1.8,-50,0.2,-48.5,-0.6,-47,-0.7,-44.5,-2.3,-42.5,-2.8,-40,-2.9,-38.4,-3.7,-36.5,-5,-35.2,-5.5,-34.8,-7.6,-35.3,-9.4,-37,-11.3,-38.8,-13,-39,-16,-39.4,-17.9,-40.4,-20.3,-41,-22,-42.5,-23,-44.6,-23.3,-46.6,-24.1,-48.4,-25.8,-48.6,-28.4,-50,-30.4,-51.2,-31.8,-52.5,-33.4,-53.5,-34.4,-55,-34.9,-56.8,-34.5,-58.5,-34.4,-57.5,-35.5,-57,-37.3,-57.8,-38.2,-59.6,-38.8,-62.2,-38.9,-62.3,-40.6,-65,-41,-64.3,-42.4,-63.6,-42.8,-65,-43.4,-65.4,-45,-67.5,-46.3,-66.5,-47.7,-68.2,-50.1,-69.2,-50.9,-68.4,-52.3,-68.6,-54,-66.5,-54.9,-67.5,-55.4,-69.5,-55.5,-71.5,-54.6,-73.4,-53.3,-74.6,-51.8,-75.5,-49,-75.3,-46.8,-74.4,-45.6,-73.7,-43.4,-73.6,-41.8,-73.6,-39.5,-73.4,-37.2,-72.2,-35.2,-71.6,-33,-71.4,-30.3,-71.3,-28,-70.5,-25,-70.1,-21.5,-70.3,-18.4,-71.4,-17.5,-73.8,-16,-75.9,-14.3,-76.3,-13,-77.8,-11,-78.9,-8.4,-79.9,-6.8,-81.2,-6,-81.1,-4.3,-80.3,-3.4,-79.8,-2.6,-80.5,-2.4,-80.9,-1.3,-80,0.4,-80,0.9,-78.9,1.6,-78.6,2.5,-77.5,3.8,-77.3,5.5,-77.5,6.7,-77.9,7.2]],
-      [1, [-5.9,35.8,-4,35.2,-2,35.1,0,35.9,3,36.8,6,37,8.5,36.9,10.3,37.3,11,36.9,10.4,36.1,11.1,35.2,10.2,34.4,10.6,33.5,11.5,33.1,13.2,32.9,15.2,32.3,17.6,31,19,30.4,20,30.9,20.1,32.2,21.5,32.9,23.2,32.6,25,31.9,27.5,31.4,29.8,31.3,31.5,31.5,32.3,31.3,32.6,30,33,28.8,33.6,27.6,34.6,26,35.8,23.8,36.9,21.7,37.3,19,38.6,17.8,39.6,15.6,40.8,14.4,42,13.2,43.3,12.4,43.3,11.8,44.6,10.4,46.8,10.8,49.5,11.4,51.3,11.8,51.1,10.4,50.6,8.6,49.3,6.3,47.8,4.4,46,2.3,44,1,42.4,-0.6,41,-2,39.9,-3.6,39.2,-4.7,38.8,-6.4,39.4,-8,39.7,-10,40.5,-10.9,40.6,-14.5,39.8,-16.5,37.4,-17.8,35.7,-19.5,35.4,-21.3,35.5,-23.9,34.5,-25,32.8,-25.9,32.6,-28.3,31.6,-29.2,30.3,-31.2,28.5,-32.6,27,-33.6,25.7,-33.9,23.6,-33.9,22,-34.2,20,-34.8,18.5,-34.2,18.2,-32.5,17.3,-30,16.4,-28.6,15.2,-27,14.5,-23.5,14.4,-22.2,13.2,-20.2,11.8,-17.6,11.7,-15.8,12.3,-13.8,13.6,-12,13,-9.5,13.2,-8.7,12.3,-6.2,12.2,-5.8,11.7,-4.5,10.2,-3,9,-1.3,9.3,-0.6,9.5,1,9.8,2.5,9.6,3.9,8.7,4.5,7.5,4.4,6,4.3,5,5.6,4.3,6.3,2.8,6.4,1.3,6.1,-0.3,5.6,-2,4.8,-3.6,5.1,-5.2,5.1,-7.6,4.4,-9.3,5.2,-10.8,6.3,-12.4,7.4,-13.3,8.5,-14.7,10.5,-15.4,11.5,-16.7,12.4,-16.8,13.6,-17.4,14.7,-16.6,16.3,-16.3,18.6,-16.5,19.8,-17,21,-16,23.5,-15,24.6,-14.4,26,-13,27.6,-11.5,28.2,-10,29.6,-9.7,30.6,-9.6,32.2,-8.4,33.3,-6.7,34.2,-6,35.4]],
-      [1, [49.3,-12,50.3,-15,50.4,-16,49.5,-17.5,48.7,-20.7,47.6,-24.2,47,-25.1,45.3,-25.6,44,-24.8,43.6,-23.5,43.3,-21.6,44.4,-19.8,44,-17.5,44.3,-16.2,46.4,-15.6,47.6,-14.4,48.8,-12.6]],
-      [1, [-5.6,36,-6.3,36.6,-7.4,37.2,-8.9,37,-8.8,38.7,-9.5,39.4,-8.8,40.5,-8.7,42.2,-9.3,43,-8,43.7,-5.6,43.5,-3.5,43.5,-1.8,43.4,-1.3,44.6,-1.2,46.1,-2.2,47.2,-4.4,47.8,-4.7,48.5,-3,48.8,-1.6,48.7,-1.3,49.7,0.2,49.5,1.6,50.3,1.7,50.9,3,51.3,4.4,51.9,4.7,53,6.9,53.4,8.6,53.9,8.6,55.5,8.1,56.8,9.8,57.6,10.6,57.7,10.3,56.5,10,55.2,10.9,54.4,12.3,54.3,14.2,53.9,16.5,54.5,18.6,54.7,19.9,54.4,21.2,55.6,21.1,56.8,21.6,57.5,22.6,57.7,24.3,57.2,24.1,58.3,23.5,58.9,24.8,59.4,28,59.5,30.2,59.9,29,60.4,26.5,60.4,25,60.2,22.8,59.9,21.4,60.8,21.5,62.3,21.2,63,22.5,64,24.5,64.9,25.4,65.3,24,65.8,22.3,65.8,21.2,64.8,20.2,63.7,19,63.3,17.8,62.5,17.3,61.5,17.3,60.6,18.6,60.2,18.9,59.4,17.6,58.8,16.7,57.8,16.4,56.6,15.8,56.1,14.3,55.5,12.9,55.5,12.6,56.2,11.9,57.6,11.2,58.9,10.6,59.6,10,59,8.5,58.2,6.6,58.1,5.6,58.9,5.2,60.5,5,61.8,6,62.6,8.5,63.6,10.5,64.5,12.5,66,14,67.5,15.5,68.5,17,69.3,19.5,70,22.5,70.6,25.8,71.1,28.5,70.9,30.9,70,33,69.3,36,69,40,67.8,41,66.6,44,68.6,46,68.2,48.5,67.7,53.5,68.8,55.5,68.4,59,68.9,60.5,69.8,64.5,69.3,67,68.8,68.5,70.5,70,73.4,73,72.5,78,72.3,80.5,73.6,86,74,87,75.2,95,76,100,76.7,104.3,77.7,108,76.6,113,75.6,113.5,73.6,118,73.6,123.5,73.7,127,73.5,129.5,72.5,131,71,135,71.5,139,71.7,141,72.6,146,72.4,150,71.6,152.5,70.9,157,71,160,70.2,162,69.6,167,69.7,170.5,70.1,176,69.8,180,68.8,180,65.2,177.3,62.6,174,61.8,171,60.5,164.5,59.9,163.5,57.8,162.3,56.3,161.8,55.2,160,54,158.6,52.9,156.6,51,155.7,54.8,156.4,57.5,160,61.2,155.5,59.4,151,59.5,145,59.3,141.5,58.6,138.5,56.4,137,54.4,139.5,54.2,141.4,53,140.7,51.4,140.3,48.9,138.6,47,136.8,45.3,135.1,43.6,133,42.8,131.8,43.1,130.7,42.5,129.9,41.4,129.7,40.8,128.6,40.1,127.5,39.6,128.4,38.6,129.4,37,129.4,35.5,129,35.1,127.6,34.7,126.4,34.4,126.5,35.6,126.6,37.1,126.1,37.8,125.2,37.8,124.7,39.6,124.3,39.9,122.3,39.4,121.2,38.8,122.2,40.5,121,40.8,119.8,40,118.2,39.2,117.7,38.6,118.6,37.6,119.2,37.4,120.6,37.7,122.6,37.4,121.3,36.7,120.3,36,119.3,35,120.3,33.9,121,32.2,121.9,31,121.6,29.9,121.9,29,120.8,27.8,119.7,26,118.8,24.8,117.2,23.6,116,22.8,114.2,22.3,112.9,21.9,111,21.4,110.4,20.4,109.7,21.4,108.5,21.6,107.4,21.1,106.6,20.3,105.8,19,106.6,17.5,107.6,16.5,108.3,15.5,109,13.8,109.2,12,108.5,11,107,10.4,106.4,9.6,105,8.6,104.8,9.7,104.4,10.4,103.1,10.9,102.6,12,101.7,12.7,100.9,13.4,100.1,13.2,99.6,11.5,99.2,10.2,99.9,8.6,100.4,7.2,101.5,6.8,102.4,6.1,103.4,4.7,103.5,2.8,104.3,1.4,103.4,1.3,101.9,2.5,101,3.6,100.4,5.2,100.2,6.5,99.6,7.6,98.3,8.2,98.6,9.8,98.6,11.8,98.2,13.2,97.7,15.5,97.2,16.9,95.4,15.8,94.3,16,94.6,17.5,94.2,19,93.3,20,92.3,21.4,91.8,22.3,90.5,22.1,89.2,21.7,88.1,21.8,86.9,20.8,86.5,19.9,85,19.3,84,18.3,82.3,16.7,81.3,15.9,80.2,15.3,80.3,13.5,79.8,11.8,79.8,10.3,78.2,8.9,77.5,8.1,76.5,8.9,76.2,10,75.6,11.6,74.8,12.8,74.1,14.9,73.4,16.4,72.9,18.7,72.8,20.4,72.6,21.4,72.3,22,70.4,21,69,22.3,68.6,23.4,67.5,23.9,66.6,25.4,64.5,25.3,61.6,25.2,59.4,25.4,57.3,25.8,56.6,27.2,54.6,26.6,53,27,51.4,27.9,50.5,29.3,49.4,30,48.5,29.9,47.8,29.5,48.5,28.4,49.6,26.9,50.2,26,50.8,25.1,51.6,25.9,51.6,24.5,52.6,24.2,54.3,24.3,55.6,25.6,56.3,26.3,56.4,24.8,57.5,23.8,58.7,23.6,59.8,22.5,58.9,21,57.8,19.9,57,18.8,55.4,17.6,54.3,17,52.2,15.6,49.5,14.6,48.3,13.9,45.6,13.1,44.9,12.8,43.5,12.6,42.8,14.9,42.6,16.4,41.5,18.6,40.5,19.7,39.2,21.3,38.8,22.4,37.5,24.5,36.6,26,35.6,27.7,34.9,29.4,34.3,27.8,33.5,28.5,32.6,29.9,32.3,31.2,34.2,31.3,34.8,32.3,35.1,33.1,35.6,34.5,35.9,35.5,36.2,36.6,34.7,36.8,33.6,36.2,32.4,36.1,31,36.8,29.7,36.2,28.3,36.8,27.4,37.3,26.8,38.4,26.5,39.4,26.2,40,27.5,40.4,29,40.95,30.5,41.1,31.7,41.3,33.3,42,35.2,42,36.8,41.4,38.4,40.95,40.2,40.95,41.6,41.5,41.6,42.6,40.2,43.3,38.6,44.4,37.4,44.9,36.6,45.4,35.4,45.1,33.9,44.4,32.6,45.4,33.6,45.9,32,46.4,31,46.6,30.2,45.8,29.6,45.2,28.8,44.4,28.6,43.4,27.9,42.6,28,41.9,28.9,41.2,27.5,40.95,26.5,40.6,26,40.8,25,40.9,23.9,40.6,22.9,40.6,23.3,39.9,22.6,39.4,23.1,38.5,24.1,38.2,23.7,37.7,22.9,37.5,22.4,36.5,21.7,36.8,21.4,37.7,21.1,38.3,20.7,39,20.1,39.6,19.5,40.4,19.4,41.8,18.6,42.4,17.5,43,16.4,43.5,15.2,44.3,14.2,45.2,13.6,45.6,12.4,45.4,12.3,44.5,13.6,43.5,14.6,42.3,16,41.9,16.2,41.3,17.3,40.9,18.5,40.1,17.9,39.9,17.2,40.4,16.5,39.7,17.1,39,16.6,38.4,16,37.9,15.7,38.3,16.1,39,15.6,40,14.9,40.3,14.3,40.8,13.5,41.3,12.5,41.6,11.6,42.3,10.5,42.9,10.3,43.6,9.6,44.1,8.9,44.4,8,43.9,7.4,43.7,6.5,43.1,5.4,43.3,4.5,43.4,3.4,43.3,3.1,42.4,3.2,41.9,2.1,41.3,0.9,40.8,0,39.8,-0.3,39.4,0.2,38.8,-0.6,38.2,-0.9,37.6,-1.9,36.9,-2.3,36.8,-4.4,36.7,-5.2,36.4]],
-      [1, [-5.7,50.1,-3.5,50.3,-1.3,50.7,1.4,51.2,1.7,52.7,0.2,53.5,-0.5,54.5,-1.4,55,-2,55.9,-1.8,57.5,-3.2,58.6,-5,58.6,-6.2,57.5,-5.6,56.3,-5,55,-3,54.1,-4.5,53.3,-4.2,52.3,-5.2,51.8,-3,51.5,-4.5,51.1]],
-      [1, [-6,52.2,-6.2,53.3,-5.9,54.6,-7.3,55.3,-8.5,54.4,-10,54.2,-9.6,53.2,-10.4,51.9,-8.5,51.6]],
-      [1, [12.4,37.9,15.6,38.3,15.1,36.7,12.6,37.6]],
-      [1, [8.2,41,9.8,41.1,9.6,39.1,8.4,39]],
-      [1, [52,71.5,55.5,73.5,59,75.5,64,76.6,68.5,76.9,64,75,57.5,72,55.5,70.6]],
-      [1, [11,78.5,16,80,23,80.5,27,80,21,78,17,76.6,13,77.5]],
-      [1, [-180,68.8,-175,67.5,-171.5,66.9,-169.8,66.1,-171,65.4,-173.5,64.3,-176,64.6,-178.5,65.4,-180,65.2]],
-      [1, [130.2,31.3,131.4,31.4,132,33.5,134.7,33.8,135.8,33.5,137,34.6,139,34.7,140.4,35.4,140.8,36.9,141.5,38.3,142,39.5,141.4,41.4,140,40.6,139.8,38.8,138.5,37.4,136.8,37.3,136,35.7,133,35.5,131.3,34.4,130,33.5,129.8,32.7]],
-      [1, [140,41.5,141.2,41.8,143.2,42,145.5,43.3,145,44.2,141.9,45.5,141.6,43.2,140.4,43.3,139.9,42.3]],
-      [1, [142,46,143.5,46.5,143,49,144,49.3,143,53.3,142.5,54.3,142,52,142.2,49]],
-      [1, [120.1,23,121,22,121.9,24.5,121.5,25.3,120.7,24.6]],
-      [1, [108.6,19.2,109.5,18.2,110.6,18.8,111,19.7,110.2,20.1,109.1,19.8]],
-      [1, [79.8,6.2,80.6,5.9,81.8,7.5,81.2,8.6,80,9.8,79.8,8]],
-      [1, [119.8,16,120.6,18.5,122.2,18.5,122.5,16.5,124,13.5,122,13.5,120.6,14.3]],
-      [1, [122,7,123.5,8,125.5,9.7,126.5,7.5,125.5,5.8,124,6.2]],
-      [1, [122,10,124,11.5,125.5,11.2,125,10,123.5,9.5,122.5,9.8]],
-      [1, [95.3,5.6,97.5,5.2,100.4,2.2,103.7,-1,106,-3,105.9,-5.8,104.5,-5.9,102.3,-4,100.4,-0.8,98.7,1.7,97,3.5]],
-      [1, [105.2,-6.8,106.8,-6.1,110.4,-6.9,112.7,-6.9,114.4,-7.8,114.5,-8.7,110.4,-8.2,106.5,-7.4]],
-      [1, [109,1.6,109.6,-1.3,110.2,-3,114.5,-4,116.3,-3.5,116.6,-1,117.9,1,118.5,4.5,119.2,5.3,117,7,115.5,5.2,113.5,3.8,111.2,2.5]],
-      [1, [119.4,-5.5,120.5,-5.6,121.2,-4.6,122.8,-4.5,121.5,-1.8,123.3,-1,124.5,1.3,121,1.2,120,0.5,119.8,-2.5]],
-      [1, [131,-1,134,-0.9,138,-1.6,141,-2.6,145.8,-4.9,147.5,-6.2,147.9,-8,150.5,-10.6,148,-10.2,146.5,-8.8,144,-7.8,142.5,-9.3,141,-9.1,139,-8.1,137.8,-5.5,135,-4.4,132.8,-4,132,-2.8,133,-2.3,131.2,-1.6]],
-      [1, [124,-9.4,125,-8.6,127.2,-8.4,125.2,-9.6]],
-      [1, [172.7,-34.4,174.5,-36.5,175.9,-37.4,178.5,-37.7,177.9,-39.2,176.9,-39.6,174.8,-41.3,174.6,-39.8,173.8,-39.1,174.6,-37.3]],
-      [1, [172.7,-40.5,174.3,-41.7,173.3,-43,172.8,-43.8,171.3,-44.4,170.7,-45.9,169,-46.6,166.5,-46,166.8,-45.3,168.3,-44,170.6,-42.9,172.1,-41.3]],
-      [3, [-73,78.2,-66.5,81,-60,82,-50,82.6,-40,83.5,-28,83.3,-20,82,-17,80.5,-19,78,-18.5,76,-21,74.3,-22,72.5,-24.5,70.5,-27,68.5,-32,68.2,-36,66,-40,65,-42.5,62,-43.5,60,-46,60.8,-48.5,61.5,-50.5,63.5,-51.5,65.5,-53.5,67.5,-52,69.6,-55,70.8,-55.5,72.5,-57.5,74.5,-60,75.8,-66,76.2,-71,77.4]],
-      [3, [-58,-63.3,-56.5,-63.8,-60,-65.5,-62.5,-66.5,-64,-68.5,-66.5,-70,-68,-71.5,-72,-72.5,-76,-72.6,-66,-67,-62,-64.5]],
-      [2, [142.5,-10.7,143.5,-12.6,143.8,-14.1,145.3,-15,145.8,-16.9,146.3,-18.9,147.6,-19.4,148.8,-20.3,149.5,-22.3,150.9,-23.4,152.6,-25.2,153.1,-27.4,153.6,-28.6,153.1,-30.8,152.5,-32.2,151.8,-32.9,151.2,-33.9,150.2,-35.8,149.9,-37.5,148,-37.8,146.4,-39.1,144.6,-38.4,143.5,-38.8,142,-38.4,140.6,-38,139.6,-37.2,139.3,-35.8,138.1,-35.6,137.6,-35.2,137.9,-33.3,137.7,-32.5,136.8,-33.6,135.9,-34.9,134.2,-32.8,132,-31.9,129,-31.6,125,-32.5,123.5,-33.9,121.9,-33.9,118,-35,115,-34.3,115.7,-33.3,115.7,-31.8,114.9,-29.2,114.6,-28.4,113.5,-26.5,113.4,-25.5,113.7,-24,114.1,-21.8,116.7,-20.6,118.6,-20.3,121.2,-19.5,122.2,-17.9,123.6,-16.4,125.2,-14.6,126.9,-13.9,128.2,-15,129.6,-14.9,130.3,-13.2,130.8,-12.4,132.6,-11.5,135.8,-12.2,136.9,-12.3,135.9,-13.8,135.4,-14.7,137.8,-16.4,139.3,-17.4,140.9,-17.4,141.4,-15,141.6,-12.6]],
-      [2, [144.6,-40.7,148.3,-40.9,148.3,-42.2,147.3,-43.2,146,-43.6,145.2,-42.2]],
-      [0, [47.5,45.6,49.3,46.5,51.5,47,53,46.8,53.2,45.3,51.3,44.5,52.5,42,53,40,54,37.4,51.5,36.8,49.5,37.5,49,38.5,49.5,40.3,48.5,41.8,47.5,43,47,44.5]]
-    ];
-  const polys = D.map(([c, a]) => Object.assign(bbox(a), { c }));
-  const cls = new Uint8Array(W * H);
-  for (let j = 0; j < H; j++) {
-    const lat = 90 - (j + 0.5) * S;
-    for (let i = 0; i < W; i++) {
-      const lon = -180 + (i + 0.5) * S;
-      let c = (lat < -71 || (lat < -67.5 && lon > 15 && lon < 165)) ? 3 : 0;
-      for (const p of polys) { if (lon < p.x0 || lon > p.x1 || lat < p.y0 || lat > p.y1) continue; if (inPoly(lon, lat, p.a)) c = p.c; }
-      cls[j * W + i] = c;
-    }
-  }
-  const hd = new Float32Array(W * H).fill(99);
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    if (cls[j * W + i] !== 2) continue;
-    for (let dj = -6; dj <= 6; dj++) {
-      const jj = j + dj; if (jj < 0 || jj >= H) continue;
-      for (let di = -6; di <= 6; di++) { const dd = Math.sqrt(di * di + dj * dj), kk = jj * W + (i + di + W) % W; if (dd < hd[kk]) hd[kk] = dd; }
-    }
-  }
-  for (let k = 0; k < W * H; k++) if (cls[k] === 0 && hd[k] <= 6.4) cls[k] = hd[k] <= 3.2 ? 4 : 5;
-  const vn = (x, y, sc, s) => {
-    const P = W / sc, gx = x / sc, gy = y / sc, x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0;
-    const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy), xa = ((x0 % P) + P) % P, xb = (xa + 1) % P;
-    const a = ghash(xa, y0, s), b = ghash(xb, y0, s), c = ghash(xa, y0 + 1, s), e = ghash(xb, y0 + 1, s);
-    return a + (b - a) * ux + (c - a) * uy + (a - b - c + e) * ux * uy;
-  };
-  const pal = new Uint8Array(W * H), cloud = new Float32Array(W * H);
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    const k = j * W + i, v = 0.62 * vn(i, j, 12, 1) + 0.38 * vn(i, j, 4, 2), c = cls[k];
-    pal[k] = c === 0 ? (v > 0.64 ? 1 : v < 0.36 ? 2 : 0) : c === 1 ? (v > 0.66 ? 4 : v < 0.34 ? 5 : 3) : c === 2 ? (v > 0.55 ? 7 : 6) : c === 3 ? 8 : c === 4 ? 9 : 10;
-    cloud[k] = 0.6 * vn(i, j, 20, 3) + 0.4 * vn(i, j, 6, 4) + 0.1 * Math.sin(j * 0.33);
-  }
-  const n = BW * BH, kind = new Uint8Array(n), pj = new Int16Array(n), pl = new Float32Array(n), lv = new Uint8Array(n), th = new Float32Array(n), bgc = new Uint8Array(n);
-  const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  const f0 = -18 * Math.PI / 180, sp = Math.sin(f0), cp = Math.cos(f0);
-  const ln = Math.hypot(-0.55, 0.5, 0.67), Lx = -0.55 / ln, Ly = 0.5 / ln, Lz = 0.67 / ln;
-  for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) {
-    const k = y * BW + x, nx = (x + 0.5 - CX) / R, ny = (CY - y - 0.5) / R, rho = Math.hypot(nx, ny), b = (BAY[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
-    if (rho <= 1) {
-      const nz = Math.sqrt(Math.max(0, 1 - rho * rho)), cc = nz, sc = Math.min(1, rho);
-      const lat = rho < 1e-6 ? f0 : Math.asin(cc * sp + ny * sc * cp / rho);
-      const dl = rho < 1e-6 ? 0 : Math.atan2(nx * sc, rho * cp * cc - ny * sp * sc);
-      pj[k] = Math.min(H - 1, Math.max(0, Math.floor((90 - lat * 180 / Math.PI) / S)));
-      pl[k] = dl * 180 / Math.PI;
-      const dd = nx * Lx + ny * Ly + nz * Lz;
-      lv[k] = dd < -0.12 ? 0 : Math.max(1, Math.min(3, 1 + Math.floor((dd + 0.12) / 1.12 * 3 + (b - 0.5) * 0.9)));
-      th[k] = 0.71 + (b - 0.5) * 0.08;
-      kind[k] = rho > 0.984 ? 2 : 1;
-    } else if (rho <= 1.035) kind[k] = 4;
-    else if (rho > 1.06 && ghash(x, y, 9) < 0.15 * Math.max(0, 1 - (rho - 1.06) / 0.8)) { kind[k] = 3; bgc[k] = Math.floor(ghash(x, y, 10) * 3); }
-  }
-  const au = [];
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (cls[j * W + i] === 2) au.push(-180 + (i + 0.5) * S, 90 - (j + 0.5) * S);
-  return { W, S, BW, BH, CX, CY, R, sp, cp, cls, pal, cloud, kind, pj, pl, lv, th, bgc, au };
-}
-function mountGlobe(cv, onVis, onPick) {
-  if (!cv || !cv.getContext) return () => {};
-  if (!GLOBE) GLOBE = globeBuild();
-  const G = GLOBE, P = GP, ctx = cv.getContext('2d'), im = ctx.createImageData(G.BW, G.BH), d = im.data;
-  let lam = REDUCE ? 140 : 165, lt = 0, over = false, bb = null, vis = null, raf = 0;
-  const parts = [0, 1, 2, 3, 4].map(() => ({ lon: 0, lat: 0, age: 9, life: 1 }));
-  const wrap = (v) => ((v % 360) + 360) % 360;
-  const set = (x, y, c) => { if (x < 0 || y < 0 || x >= G.BW || y >= G.BH) return; const o = (y * G.BW + x) * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255; };
-  function frame(ts) {
-    raf = requestAnimationFrame(frame);
-    const t = ts / 1000, dt = lt ? Math.min(0.1, Math.max(0, t - lt)) : 0;
-    lt = t;
-    if (!REDUCE) { lam -= (over ? 2.5 : 9) * dt; if (lam < -180) lam += 360; }
-    const { W, S, BW, BH, CX, CY, R, sp, cp, cls, pal, cloud, kind, pj, pl, lv, th, bgc } = G;
-    const lamC = lam * 0.82, tick = Math.floor(t * 7);
-    let x0 = 999, y0 = 999, x1 = -1, y1 = -1, na = 0;
-    for (let k = 0, o = 0; k < BW * BH; k++, o += 4) {
-      const kd = kind[k];
-      if (kd === 0) { d[o + 3] = 0; continue; }
-      let col;
-      if (kd === 3) col = P.bg[bgc[k]];
-      else if (kd === 4) col = P.ring;
-      else if (kd === 2) col = lv[k] > 0 ? P.rimL : P.rimD;
-      else {
-        const row = pj[k] * W, cell = row + (Math.floor(wrap(pl[k] + lam + 180) / S) % W), c = cls[cell];
-        let lev = lv[k];
-        if (c === 2) {
-          if (lev < 1) lev = 1;
-          col = P.p[pal[cell]][lev];
-          const hv = ((Math.imul(cell, 2654435761) ^ Math.imul(tick + cell * 7, 40503)) >>> 0) % 1000;
-          if (hv > 978) col = P.white; else if (hv > 935) col = P.lime;
-          const x = k % BW, y = (k - x) / BW;
-          if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
-          na++;
-        } else {
-          col = P.p[pal[cell]][lev];
-          if (c !== 4 && cloud[row + (Math.floor(wrap(pl[k] + lamC + 180) / S) % W)] > th[k]) col = P.smog[lev];
-        }
-      }
-      d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255;
-    }
-    const v = na > 24, rad = Math.PI / 180;
-    for (const q of parts) {
-      q.age += dt;
-      if (q.age > q.life) { const r = Math.floor(Math.random() * G.au.length / 2); q.lon = G.au[r * 2]; q.lat = G.au[r * 2 + 1]; q.age = 0; q.life = 0.6 + Math.random() * 0.9; }
-      const sz = Math.round(Math.sin(q.age / q.life * Math.PI) * 3);
-      if (sz < 1) continue;
-      const la = q.lat * rad, dl = (q.lon - lam) * rad, cosc = sp * Math.sin(la) + cp * Math.cos(la) * Math.cos(dl);
-      if (cosc < 0.2) continue;
-      const px = Math.floor(CX + Math.cos(la) * Math.sin(dl) * R), py = Math.floor(CY - (cp * Math.sin(la) - sp * Math.cos(la) * Math.cos(dl)) * R);
-      set(px, py, P.white);
-      for (let a = 1; a <= sz; a++) { const c = a === sz ? P.markD : P.lime; set(px + a, py, c); set(px - a, py, c); set(px, py + a, c); set(px, py - a, c); }
-    }
-    if (v) {
-      const bx0 = x0 - 3, by0 = y0 - 3, bx1 = x1 + 3, by1 = y1 + 3;
-      if (tick % 8 !== 0) for (let a = 0; a < 5; a++) {
-        set(bx0 + a, by0, P.mark); set(bx0, by0 + a, P.mark); set(bx1 - a, by0, P.mark); set(bx1, by0 + a, P.mark);
-        set(bx0 + a, by1, P.mark); set(bx0, by1 - a, P.mark); set(bx1 - a, by1, P.mark); set(bx1, by1 - a, P.mark);
-      }
-      let lx = bx1 + 1, ly = by0 - 1, s = 0;
-      const ty = 34, dot = () => { if (s++ % 3 !== 2) set(lx, ly, P.markD); };
-      while (ly !== ty && lx < BW - 8) { dot(); lx++; ly += ly > ty ? -1 : 1; }
-      while (ly !== ty) { dot(); ly += ly > ty ? -1 : 1; }
-      while (lx < BW) { dot(); lx++; }
-      bb = [bx0 - 2, by0 - 2, bx1 + 2, by1 + 2];
-    } else bb = null;
-    ctx.putImageData(im, 0, 0);
-    if (v !== vis) { vis = v; onVis(v); }
-  }
-  const hit = (e) => {
-    if (!bb) return false;
-    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * G.BW, y = (e.clientY - r.top) / r.height * G.BH;
-    return x >= bb[0] && x <= bb[2] && y >= bb[1] && y <= bb[3];
-  };
-  cv.addEventListener('mousemove', (e) => { over = true; cv.style.cursor = hit(e) ? 'pointer' : 'default'; });
-  cv.addEventListener('mouseleave', () => { over = false; });
-  cv.addEventListener('click', (e) => { if (hit(e)) onPick(); });
-  raf = requestAnimationFrame(frame);
-  return () => cancelAnimationFrame(raf);
-}
-
 /* pixel map of the former Australian continent */
 const AM = { L0: 112, T0: -9.6, S: 0.3, W: 142, H: 116 };
 const AUS = [
@@ -769,6 +583,214 @@ function mountAus(cv) {
 const ausPos = (lon, lat) => [((lon - AM.L0) / (AM.W * AM.S) * 100).toFixed(2), ((AM.T0 - lat) / (AM.H * AM.S) * 100).toFixed(2)];
 
 
+/* radio: the first page is a transceiver. Every series is a channel and every standalone bot a short wave;
+   a channel's number is its first public date, and the dial puts them in that order by itself. */
+const R_WAVES = [['sine', '사인파'], ['voice', '목소리'], ['square', '네모파'], ['saw', '톱니파'], ['blip', '짧은 신호']];
+const dayOf = (s) => {
+  const m = /^(\d{4})[.\-/ ](\d{1,2})[.\-/ ](\d{1,2})$/.exec(String(s || '').trim());
+  if (!m) return null;
+  const t = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+  return new Date(t).getUTCMonth() === +m[2] - 1 ? Math.round(t / 864e5) : null;
+};
+const ymd = (day) => { const d = new Date(Math.round(day) * 864e5); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() }; };
+const mmdd = (day) => { const q = ymd(day); return pad2(q.m) + '.' + pad2(q.d); };
+const fullDate = (day) => { const q = ymd(day); return q.y + '.' + pad2(q.m) + '.' + pad2(q.d); };
+const rPos = (v) => 'calc(2px + (100% - 4px) * ' + (v / 1000).toFixed(4) + ')';
+const rPlat = (q) => [q.chars.some((c) => okUrl(c.tp)) ? '티팟' : '', q.chars.some((c) => okUrl(c.cd)) ? '케덕' : ''].filter(Boolean).join(' · ');
+// Channels in date order, each with its place on the dial (0–1000) and its colour.
+function radioItems() {
+  const list = S.radio.items.map((x, i) => ({ x, i, day: dayOf(x.date) })).filter((q) => q.day != null && String(q.x.name).trim());
+  list.sort((a, b) => a.day - b.day || a.i - b.i);
+  const n = list.length;
+  return list.map((q, i) => Object.assign({}, q.x, { day: q.day, v: Math.round(1000 * (i + 1) / (n + 1)), acc: q.x.kind === 'series' ? col(q.x.color, '#b8f566') : '#e6e8e1' }));
+}
+// The dial is evenly spaced per release; between two releases the needle shows the dates in between.
+function radioMap(items) {
+  const n = items.length, KV = [0].concat(items.map((q) => q.v), [1000]), KD = [items[0].day - 9].concat(items.map((q) => q.day), [items[n - 1].day + 9]);
+  return {
+    KV, KD,
+    toDay: (v) => { for (let i = 1; i < KV.length; i++) if (v <= KV[i]) return KD[i - 1] + (KD[i] - KD[i - 1]) * (v - KV[i - 1]) / ((KV[i] - KV[i - 1]) || 1); return KD[KD.length - 1]; },
+    toV: (day) => { for (let i = 1; i < KD.length; i++) if (day <= KD[i]) return KV[i - 1] + (KV[i] - KV[i - 1]) * (day - KD[i - 1]) / ((KD[i] - KD[i - 1]) || 1); return 1000; }
+  };
+}
+function radioBands(n) { const sp = 1000 / (n + 1), SB = Math.min(30, sp * 0.33), BB = Math.min(18, sp * 0.2); return { SB, BB, SL: Math.max(2, Math.min(6, SB * 0.2)), BL: Math.max(2, Math.min(5, BB * 0.28)) }; }
+function radioSig(items, B, v) {
+  let st = null, sd = 1e9, bc = null, bd = 1e9;
+  for (const q of items) { const d = Math.abs(v - q.v); if (q.kind === 'series') { if (d < sd) { sd = d; st = q; } } else if (d < bd) { bd = d; bc = q; } }
+  const ss = st && sd <= B.SB ? 1 - sd / B.SB : 0, bs = bc && bd <= B.BB ? (1 - bd / B.BB) * 0.8 : 0;
+  const lockS = st && sd <= B.SL ? st : null, lockB = !lockS && !ss && bc && bd <= B.BL ? bc : null;
+  return { st, ss, bc, bs, lockS, lockB, str: Math.max(ss, bs) };
+}
+function rLinks(c) {
+  const a = (u, l) => (okUrl(u) ? '<span class="pl">' + l + ': <a href="' + esc(okUrl(u)) + '" target="_blank" rel="noopener noreferrer">대화하러 가기 ↗</a></span>' : '');
+  return a(c.tp, '티팟') + a(c.cd, '케덕');
+}
+function rxLocked(q) {
+  const series = q.kind === 'series', md = mmdd(q.day), chars = q.chars.filter((c) => okUrl(c.tp) || okUrl(c.cd));
+  const solo = !series && chars.length === 1 && (!chars[0].name || chars[0].name === q.name);
+  const dl = (s) => ' style="animation-delay:' + s + 's"';
+  let enter = '';
+  if (series) {
+    const e = String(q.enter || '').trim();
+    if (/^#[a-z]+(-[A-Za-z0-9_-]+)?$/.test(e)) enter = '<a class="ent px tty" href="' + esc(e) + '"' + dl(1.1) + '>ENTER ' + esc(q.name) + ' →</a>';
+    else if (okUrl(e)) enter = '<a class="ent px tty" href="' + esc(okUrl(e)) + '" target="_blank" rel="noopener noreferrer"' + dl(1.1) + '>ENTER ' + esc(q.name) + ' ↗</a>';
+    else enter = '<span class="ent off px tty"' + dl(1.1) + '>ENTER ' + esc(q.name) + ' — 페이지 준비 중</span>';
+  }
+  return '<span class="mono tty r1">' + esc(series ? '[CH ' + md + '] ' + (q.head || q.name) : '[' + md + '] SHORT WAVE · 단편') + '</span>' +
+    '<span class="tty r2"' + dl(0.2) + '>' + esc(q.name) + '</span>' +
+    (q.quote ? '<span class="tty r3 q"' + dl(0.4) + '>' + esc(q.quote) + '</span>' : '') +
+    (q.desc ? '<span class="tty r3"' + dl(0.55) + '>' + esc(q.desc) + '</span>' : '') +
+    '<span class="mono tty r4"' + dl(0.75) + '>' + esc(series ? '첫 공개' + (q.rep ? ' · ' + q.rep : '') + ' · ' + fullDate(q.day) : fullDate(q.day) + ' 공개') + '</span>' +
+    (q.meta ? '<span class="mono tty r5"' + dl(0.9) + '>' + esc(q.meta) + '</span>' : '') +
+    (chars.length ? (solo ? '<p class="rsolo">' + rLinks(chars[0]) + '</p>' : '<ul class="rch">' + chars.map((c) => '<li><b>' + esc(c.name || q.name) + '</b>' + rLinks(c) + '</li>').join('') + '</ul>') : '') +
+    enter + (U.edit ? '<div class="rxed">' + edBtns('chan', q.id) + '</div>' : '');
+}
+function rxNoise(label) {
+  return '<span class="px r0">' + esc(label || '— NO SIGNAL —') + '</span><span class="mono nz" id="rd-nz">░▒ ·· ▓ ~ ░ ·</span>' +
+    '<span class="r6">' + esc(label ? '신호를 맞추는 중이에요. 조금만 더 돌려 보세요.' : T('home.rd.noise', '바늘을 돌려 채널을 찾아보세요. 채널 사이 잡음 속에 단편 봇 방송이 짧게 섞여 있어요.')) + '</span>';
+}
+function rTag(q) {
+  const L = q && q.tag && q.tag.length ? q.tag.slice(0, 3) : ['STATIC ON', 'ALL CHANNELS.', 'KEEP TUNING.'];
+  return L.map((l, i) => '<span' + (i === L.length - 1 ? ' class="l"' : '') + '>' + esc(l) + '</span>').join('');
+}
+
+let RADIO = null;
+function mountRadio() {
+  const root = VIEW.querySelector('.radio'), items = radioItems();
+  RADIO = null;
+  if (!root || !items.length) return () => {};
+  const M = radioMap(items), B = radioBands(items.length), N = items.length, st = U.radio;
+  const $ = (id) => document.getElementById(id);
+  const el = { freq: $('rd-freq'), date: $('rd-date'), ch: $('rd-ch'), knob: $('rd-knob'), tune: $('rd-tune'), scan: $('rd-scan'), rxb: $('rd-rxb'), tag: $('rd-tag'), wave: $('rd-wave'), scale: $('rd-scale'),
+    bars: Array.from(root.querySelectorAll('#rd-bars i')), stl: Array.from(root.querySelectorAll('#rd-stl button')), sw: Array.from(root.querySelectorAll('.swl button')) };
+  if (!el.wave || !el.scale || !el.tune) return () => {};
+  let f = Math.max(0, Math.min(1000, +st.f || 0)), pf = f, hold = 0, gl = null, lt = 0, raf = 0, key = null, lastF = -1, acc = '', scan = false, first = false, endScan = false;
+  // the first visit sweeps the dial from the first release to the newest one, then stops
+  if (!st.scanned && !REDUCE && !U.edit) { scan = true; first = true; f = 0; pf = 0; }
+  st.scanned = true;
+  const syncScan = () => { el.scan.setAttribute('aria-pressed', String(scan)); el.scan.textContent = 'SCAN ' + (scan ? 'ON' : 'OFF'); };
+  const glideTo = (v) => { scan = false; first = false; endScan = false; hold = 0; gl = { a: f, b: v, k: 0, dur: REDUCE ? 0 : Math.min(1.1, 0.35 + Math.abs(v - f) / 700) }; syncScan(); };
+  if (st.target) { const q = items.find((x) => x.id === st.target); st.target = ''; if (q) glideTo(q.v); }
+  const wctx = el.wave.getContext('2d'), wim = wctx.createImageData(160, 34), sctx = el.scale.getContext('2d'), sim = sctx.createImageData(410, 16);
+  const pen = (im, W, H) => { const d = im.data; return (x, y, c) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const o = (y * W + x) * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255; }; };
+  const wset = pen(wim, 160, 34), sset = pen(sim, 410, 16);
+  for (let day = Math.ceil(M.KD[0]); day <= M.KD[M.KD.length - 1]; day++) { // a tick per week, a tall one on the 1st of each month
+    const q = ymd(day), x = Math.round(M.toV(day) / 1000 * 409);
+    if (q.d === 1) for (let y = 0; y < 11; y++) sset(x, y, [138, 146, 134]);
+    else if (day % 7 === 0) for (let y = 5; y < 11; y++) sset(x, y, [70, 77, 68]);
+  }
+  const base = new Uint8ClampedArray(sim.data);
+  const nzT = setInterval(() => {
+    const n = document.getElementById('rd-nz');
+    if (!n) return;
+    const G = '░▒▓█▚▞▖▗▘▝·:;~ㅈㅅㅡ';
+    let o = '';
+    for (let i = 0; i < 26; i++) o += Math.random() < 0.25 ? ' ' : G[Math.floor(Math.random() * G.length)];
+    n.textContent = o;
+  }, REDUCE ? 1000 : 140);
+  function paint(g, fi) {
+    const lock = g.lockS || g.lockB, day = lock ? lock.day : M.toDay(fi), near = !g.lockS && g.ss > 0, nearB = !near && !lock && g.bs > 0;
+    el.freq.textContent = mmdd(day);
+    el.date.textContent = fullDate(day) + (g.lockS ? ' 첫 공개' + (g.lockS.rep ? ' · ' + g.lockS.rep : '') : g.lockB ? ' 공개 · ' + g.lockB.name : ' · 잡음');
+    el.ch.textContent = g.lockS ? 'CH ' + mmdd(g.lockS.day) + ' · ' + g.lockS.name : g.lockB ? 'SHORT WAVE · ' + g.lockB.name : near ? 'CH ' + mmdd(g.st.day) + ' · 지지직…' : nearB ? 'SHORT WAVE · 지지직…' : '— NO SIGNAL —';
+    const a = g.lockS || (near && g.ss > 0.4) ? g.st.acc : g.lockB ? '#e6e8e1' : '#9ba197';
+    if (a !== acc) { acc = a; root.style.setProperty('--acc', a); }
+    const n = Math.round(g.str * 5);
+    el.bars.forEach((b, i) => b.classList.toggle('on', i < n));
+    el.knob.style.transform = 'rotate(' + Math.round(fi / 1000 * 300 - 150) + 'deg)';
+    if (document.activeElement !== el.tune) el.tune.value = String(fi);
+    el.tune.setAttribute('aria-valuetext', fullDate(day) + (lock ? ' · ' + lock.name : ''));
+    el.stl.forEach((b) => b.classList.toggle('on', !!g.st && g.ss > 0 && b.dataset.id === g.st.id));
+    el.sw.forEach((b) => b.setAttribute('aria-current', String(!!g.lockB && b.dataset.id === g.lockB.id)));
+    const k = g.lockS ? 'S' + g.lockS.id : g.lockB ? 'B' + g.lockB.id : near ? 'n' + g.st.id : nearB ? 'nb' : 'x';
+    if (k === key) return;
+    key = k;
+    el.rxb.innerHTML = lock ? rxLocked(lock) : rxNoise(near ? 'CH ' + mmdd(g.st.day) + ' ' + g.st.name + ' · 지지직…' : nearB ? 'SHORT WAVE · 지지직…' : '');
+    el.tag.innerHTML = rTag(g.lockS);
+  }
+  function frame(ts) {
+    raf = requestAnimationFrame(frame);
+    const t = ts / 1000, dt = lt ? Math.min(0.1, Math.max(0, t - lt)) : 0;
+    lt = t;
+    if (gl) {
+      gl.k = gl.dur ? Math.min(1, gl.k + dt / gl.dur) : 1;
+      const e = gl.k < 0.5 ? 4 * gl.k * gl.k * gl.k : 1 - Math.pow(-2 * gl.k + 2, 3) / 2;
+      f = gl.a + (gl.b - gl.a) * e;
+      if (gl.k >= 1) { f = gl.b; gl = null; }
+    } else if (scan) {
+      if (hold > 0) { hold -= dt; if (hold <= 0 && endScan) { endScan = false; first = false; scan = false; syncScan(); } }
+      else {
+        f += dt * 110;
+        if (f > 1000) { f = 0; pf = -0.01; }
+        items.forEach((q, i) => { if (pf < q.v && f >= q.v) { f = q.v; hold = q.kind === 'series' ? 4.5 : 2.2; if (first && i === N - 1) endScan = true; } });
+      }
+    }
+    pf = f; st.f = f;
+    const fi = Math.round(f), g = radioSig(items, B, f);
+    if (fi !== lastF || key === null) { lastF = fi; paint(g, fi); }
+    // waveform window: static that clears into the channel's own wave
+    const ac = hx(acc || '#9ba197'), wd = wim.data, tt = REDUCE ? 0 : t, nl = 1 - g.str;
+    wd.fill(0);
+    for (let x = 0; x < 160; x += 2) wset(x, 17, [30, 36, 30]);
+    for (let i = 0; i < Math.floor(nl * 220); i++) wset(Math.floor(Math.random() * 160), Math.floor(Math.random() * 34), Math.random() < 0.5 ? [58, 64, 58] : [96, 104, 94]);
+    if (g.str > 0.05) {
+      const wave = g.ss >= g.bs ? g.st.wave : 'blip', A = 13 * g.str;
+      let py = null;
+      for (let x = 0; x < 160; x++) {
+        const ph = x * 0.22 + tt * 7;
+        let v = wave === 'sine' ? Math.sin(ph) : wave === 'square' ? (Math.sin(ph * 0.7) > 0 ? 1 : -1) * 0.8 : wave === 'saw' ? ((ph * 0.35) % 2) - 1 : wave === 'voice' ? Math.sin(ph * 1.3) * Math.max(0, Math.sin(x * 0.05 + tt * 2.3)) * (0.6 + 0.4 * Math.sin(ph * 0.31)) : Math.sin(ph * 2.2) * (Math.floor(tt * 3) % 2 ? 1 : 0.25);
+        v += (Math.random() - 0.5) * nl * 0.9;
+        const y = Math.round(17 - v * A);
+        wset(x, y, ac);
+        if (py !== null) for (let yy = Math.min(py, y) + 1; yy < Math.max(py, y); yy++) wset(x, yy, ac);
+        py = y;
+      }
+    }
+    wctx.putImageData(wim, 0, 0);
+    // dial: channel bands and short-wave dots over the date ticks
+    sim.data.set(base);
+    for (const q of items) {
+      if (q.kind === 'series') {
+        const c = hx(q.acc), on = g.st === q && g.ss > 0, cc = on ? c : c.map((v) => Math.round(v * 0.45));
+        for (let x = Math.round((q.v - B.SB) / 1000 * 409); x <= Math.round((q.v + B.SB) / 1000 * 409); x++) { sset(x, 13, cc); sset(x, 14, cc); }
+      } else {
+        const x = Math.round(q.v / 1000 * 409), c = g.bc === q && g.bs > 0 ? [230, 232, 225] : [111, 119, 109];
+        sset(x, 13, c); sset(x + 1, 13, c); sset(x, 14, c); sset(x + 1, 14, c);
+      }
+    }
+    sctx.putImageData(sim, 0, 0);
+  }
+  RADIO = {
+    set: (v) => { scan = false; first = false; endScan = false; gl = null; hold = 0; f = Math.max(0, Math.min(1000, v)); pf = f; syncScan(); },
+    seek: (d) => { const c = Math.round(f), nx = d > 0 ? items.find((q) => q.v > c + 2) || items[0] : items.filter((q) => q.v < c - 2).pop() || items[N - 1]; glideTo(nx.v); },
+    toggle: () => { scan = !scan; first = false; endScan = false; hold = 0; gl = null; syncScan(); },
+    tuneTo: (id) => { const q = items.find((x) => x.id === id); if (q) glideTo(q.v); }
+  };
+  syncScan();
+  raf = requestAnimationFrame(frame);
+  if (st.sats) { st.sats = false; requestAnimationFrame(() => { const s = $('sats'); if (s) s.scrollIntoView({ block: 'start' }); }); }
+  return () => { cancelAnimationFrame(raf); clearInterval(nzT); RADIO = null; st.f = f; };
+}
+ACT.seek = (t) => { if (RADIO) RADIO.seek(+t.dataset.d || 1); };
+ACT.scan = () => { if (RADIO) RADIO.toggle(); };
+ACT.tuneTo = (t) => {
+  const id = t.dataset.id;
+  closeLayer('menu');
+  if (CUR.page === 'home' && RADIO) {
+    RADIO.tuneTo(id);
+    const rx = document.getElementById('rd-rx');
+    if (t.closest('.swl') && rx) { const r = rx.getBoundingClientRect(); if (r.top < 0 || r.top > window.innerHeight - 120) rx.scrollIntoView({ block: 'start', behavior: REDUCE ? 'auto' : 'smooth' }); }
+    else { const dv = document.querySelector('.dev'); if (dv && dv.getBoundingClientRect().bottom < 80) dv.scrollIntoView({ block: 'start', behavior: REDUCE ? 'auto' : 'smooth' }); }
+  } else { U.radio.target = id; go(''); }
+};
+ACT.toSats = () => {
+  closeLayer('menu');
+  if (CUR.page === 'home') { const s = document.getElementById('sats'); if (s) s.scrollIntoView({ block: 'start', behavior: REDUCE ? 'auto' : 'smooth' }); }
+  else { U.radio.sats = true; go(''); }
+};
+IN.tune = (t) => { if (RADIO) RADIO.set(+t.value); };
+
+
 /* pages */
 const hexA = (h, a) => { h = col(h, '#b8f566'); if (h.length === 4) h = '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3]; return 'rgba(' + hx(h).join(',') + ',' + a + ')'; };
 const pad3 = (n) => String(n).padStart(3, '0');
@@ -778,45 +800,49 @@ const addBar = (txt, btns) => (U.edit ? '<div class="addbar"><p>' + esc(txt) + '
 const bulkBtn = (label, k, id) => '<label class="btn sm">' + esc(label) + '<input type="file" class="sr" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-ch="bulk" data-k="' + k + '"' + (id ? ' data-id="' + esc(id) + '"' : '') + '></label>';
 const replaceHash = (h) => { try { history.replaceState(null, '', '#' + h); const r = route(); CUR = r; } catch (e) { /* ignore */ } };
 
-/* home */
-const DISC = '<svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21" fill="#0a0b0a"></circle><circle cx="23" cy="23" r="15.5" fill="none" stroke="#3a3f3a" stroke-width="1.2"></circle><circle cx="23" cy="23" r="11" fill="none" stroke="#3a3f3a" stroke-width="1.2"></circle><circle cx="23" cy="23" r="6.5" fill="#b8f566"></circle><circle cx="23" cy="23" r="1.7" fill="#0a0b0a"></circle><path d="M8.5 15Q12.5 8.8 19.5 6.8" stroke="#e6e8e1" stroke-width="1.7" fill="none" stroke-linecap="round"></path></svg>';
-function player() {
-  const y = okUrl(S.bgm.youtube);
-  return '<div class="player" role="group" aria-label="BGM 플레이어">' +
-    '<div class="sh doodle" style="background:#3a3f3a;transform:translate(9px,10px) rotate(3deg)"></div>' +
-    '<div class="sh doodle" style="background:#b8f566;transform:translate(4px,5px) rotate(-2deg)"></div>' +
-    '<div class="card doodle"><div class="bar">' + tx('home.player', 'BGM player') + '<span aria-hidden="true">♪♫</span></div><div class="in">' +
-    '<div class="row"><button class="disc doodle" data-act="bgm" aria-label="BGM 재생" aria-pressed="false" title="눌러서 재생 · 정지">' + DISC + '</button><div class="pm"><div class="tt">' + esc(S.bgm.title) + '</div><div class="ar">' + esc(S.bgm.artist) + '</div></div></div>' +
-    '<div class="prog"><i></i></div>' +
-    (y ? (U.edit ? tx('home.yt', '유튜브에서 듣기 ↗', 'span', 'ytl') : '<a href="' + esc(y) + '">' + esc(T('home.yt', '유튜브에서 듣기 ↗')) + '</a>') : '') +
-    (U.edit ? '<button class="btn sm" data-act="siteForm" style="color:#0a0b0a;border-color:#0a0b0a">BGM 바꾸기</button>' : '') +
-    '</div></div></div>';
-}
+/* home: the radio */
 PAGES.home = {
   render() {
-    const co = (U.edit ? '<div class="callout mono" id="callout">' : '<a class="callout mono" id="callout" href="#world">') + '<span class="s"><i></i><span id="sig">SIGNAL FOUND</span></span>' + tx('home.co.t', 'ACCORD', 'span', 't px') + tx('home.co.d', '구 오스트레일리아 대륙, 2201년. 마지막으로 남은 땅에 세운 나라.', 'span', 'd') + tx('home.co.g', '세계관 보기 →', 'span', 'g') + (U.edit ? '</div>' : '</a>');
-    return '<div class="home"><div class="topline"></div>' +
-      '<header class="home-h"><p class="brand mono"><span class="px">' + esc(S.site.name) + '</span><span class="x" aria-hidden="true">✕✕✕</span><span>' + esc(S.site.sub) + '</span>' + tx('home.tag', '— 챗봇 제작 사담', 'span', 'm') + '</p>' +
-      '<p class="slogan mono">' + tx('home.year', 'YEAR 2201 · FORMER AUSTRALIA') + '<b>' + esc(S.site.motto) + '</b></p></header>' +
-      '<button class="menu-tab" data-act="menu" aria-haspopup="dialog"><span class="px">' + esc(T('menu.tab', 'MENU')) + '</span><span class="v">' + esc(T('menu.tab2', '메뉴')) + '</span></button>' +
-      '<div class="hero"><aside class="side"><dl class="mono">' + tx('home.k1', 'SEA', 'dt') + tx('home.v1', 'DEAD · 오염', 'dd') + tx('home.k2', 'LAND', 'dt') + tx('home.v2', 'ASH · 잿빛', 'dd') + tx('home.k3', 'GREEN', 'dt') + tx('home.v3', 'ACCORD · 마지막 땅', 'dd', 'l') + '</dl>' + player() + '</aside>' +
-      '<div class="gw"><canvas class="pix" id="globe" width="200" height="160" role="img" aria-label="천천히 도는 도트 지구. 바다와 땅은 잿빛으로 오염됐고 오스트레일리아만 초록빛으로 반짝인다. 반짝이는 땅을 누르면 세계관으로 이동한다."></canvas><div class="gw-player">' + player() + '</div></div>' + co + '</div>' +
-      '<p class="big px" aria-hidden="true">' + esc(S.site.name) + '/<i></i></p><h1 class="sr">' + esc(S.site.title) + '</h1></div>';
+    const items = radioItems(), series = items.filter((q) => q.kind === 'series'), shorts = items.filter((q) => q.kind !== 'series');
+    const top = '<div class="topline"></div><header class="home-h"><p class="brand mono"><span class="px">' + esc(S.site.name) + '</span><span class="x" aria-hidden="true">✕✕✕</span><span>' + esc(S.site.sub) + '</span>' + tx('home.tag', '— 챗봇 제작 사담', 'span', 'm') + '</p><p class="slogan mono" id="rd-tag">' + rTag(null) + '</p></header>' +
+      '<button class="menu-tab" data-act="menu" aria-haspopup="dialog"><span class="px">' + esc(T('menu.tab', 'MENU')) + '</span><span class="v">' + esc(T('menu.tab2', '메뉴')) + '</span></button>';
+    const add = U.edit ? '<div class="addbar rd-add"><p>채널과 단편은 첫 공개일 순서로 다이얼에 저절로 놓여요. 지금 잡힌 채널은 아래 수신 칸에서 고칠 수 있어요.</p><button class="btn sm pri" data-act="add" data-k="chan">+ 채널 · 단편 추가</button></div>' : '';
+    const sr = '<h1 class="sr">' + esc(S.site.title) + '</h1>';
+    if (!items.length) return '<div class="home radio">' + top + '<main class="rwrap">' + emptyBox('NO SIGNAL', '아직 채널이 없어요.') + add + '</main>' + sr + '</div>';
+    const M = radioMap(items), months = [];
+    for (let d = Math.ceil(M.KD[0]); d <= M.KD[M.KD.length - 1]; d++) { const q = ymd(d); if (q.d === 1) months.push({ v: M.toV(d), t: q.m === 1 ? String(q.y) : q.m + '월', s: q.m === 1 ? "'" + String(q.y).slice(2) : String(q.m) }); }
+    const screws = ['l', 'r', 'bl', 'br'].map((c) => '<i class="scr ' + c + '" aria-hidden="true"></i>').join('');
+    return '<div class="home radio">' + top + '<main class="rwrap">' +
+      tx('home.rd.eb', 'TRANSCEIVER · 공개한 순서대로 · 채널 번호는 첫 공개일', 'p', 'rd-eb px') +
+      '<section class="dev" aria-label="무전기">' + screws +
+      '<div class="dtop"><div class="disp"><div class="drow"><div><p class="dlab px">FREQ · 첫 공개일</p><p class="freq px"><span id="rd-freq">' + mmdd(M.toDay(U.radio.f)) + '</span><small>MHz</small></p><p class="dline mono" id="rd-date"></p></div>' +
+      '<div class="sig"><p class="dlab px">SIGNAL</p><div class="bars" id="rd-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p class="chl mono" id="rd-ch">— NO SIGNAL —</p></div></div>' +
+      '<canvas class="pix" id="rd-wave" width="160" height="34" aria-hidden="true"></canvas></div>' +
+      '<div class="grill" aria-hidden="true"><span class="px">' + esc(S.site.name) + '-04</span><span class="px">WORLDLINE RECEIVER</span></div></div>' +
+      '<div class="dial"><div class="stl" id="rd-stl">' + series.map((q, i) => '<button data-act="tuneTo" data-id="' + esc(q.id) + '"' + (i % 2 ? ' class="lo"' : '') + ' style="left:' + rPos(q.v) + ';--c:' + q.acc + '"><span class="d px">' + mmdd(q.day) + '</span><span class="n">' + esc(q.name) + '</span></button>').join('') + '</div>' +
+      '<div class="scale"><canvas class="pix" id="rd-scale" width="410" height="16" aria-hidden="true"></canvas><input class="tune" id="rd-tune" type="range" min="0" max="1000" step="1" value="' + Math.round(U.radio.f) + '" data-in="tune" aria-label="주파수 다이얼 · 첫 공개일"></div>' +
+      '<div class="mon" aria-hidden="true"><span class="yr px">' + ymd(M.KD[0]).y + '</span>' + months.map((m) => '<span style="left:' + rPos(m.v) + '"><b class="l">' + esc(m.t) + '</b><b class="s">' + esc(m.s) + '</b></span>').join('') + '</div></div>' +
+      '<div class="ctrls"><button class="btn sm px" data-act="seek" data-d="-1">◀◀ SEEK</button><div class="knob" aria-hidden="true"><i id="rd-knob"></i></div><button class="btn sm px" data-act="seek" data-d="1">SEEK ▶▶</button><button class="btn sm px" id="rd-scan" data-act="scan" aria-pressed="false">SCAN OFF</button>' + tx('home.rd.hint', '바늘을 끌거나 ← → 키로 날짜를 맞춰요', 'p', 'hint mono') + '</div>' +
+      '</section>' + add +
+      '<div class="recv"><section class="rx" id="rd-rx" aria-label="수신 내용"><p class="lab px">' + tx('home.rd.rx', 'RECEIVED · 수신 내용') + '</p><div class="rxb" id="rd-rxb"></div></section>' +
+      '<section class="swv" id="sats" aria-label="단편 봇"><p class="lab px">' + tx('home.rd.sw', 'SHORT WAVE · 단편 봇') + '</p><div class="swl">' +
+      shorts.map((q) => '<button data-act="tuneTo" data-id="' + esc(q.id) + '" aria-current="false"><span class="px">' + mmdd(q.day) + '</span><span class="t">' + esc(q.name) + '</span><small class="mono">' + esc(rPlat(q)) + '</small></button>').join('') +
+      '</div></section></div></main>' + sr + '</div>';
   },
-  mount() {
-    const co = document.getElementById('callout'), sig = document.getElementById('sig');
-    STOP.push(mountGlobe(document.getElementById('globe'), (v) => { if (co) co.style.opacity = v ? '1' : '.5'; if (sig) sig.textContent = v ? 'SIGNAL FOUND' : 'SIGNAL LOST'; }, () => { if (!U.edit) go('world'); }));
-  }
+  mount() { STOP.push(mountRadio()); }
 };
-const MENU = [['world', '00', '세계관', 'WORLD · ACCORD 2201'], ['notice', '01', '업데이트 공지', 'NOTICE'], ['bcut', '02', '에셋 B컷', 'ASSET B-CUT'], ['archive', '03', '짤뽑 아카이빙', 'ARCHIVE'], ['memo', '04', '잡설정', 'CHARACTER MEMO'], ['secret', '05', '비설 · 본명', 'CLASSIFIED'], ['talk', '06', '잡담', 'TALK']];
+// Pages that sit under the channels; the channels themselves come from the radio.
+const MENU = [['world', 'ACC', 'ACCORD 세계관', 'WORLD · 2201'], ['memo', 'ACC', 'ACCORD 잡설정', 'CHARACTER MEMO'], ['secret', 'ACC', 'ACCORD 비설 · 본명', 'CLASSIFIED'],
+  ['notice', 'BBS', '공지 · 오류 제보', 'NOTICE · REPORT'], ['talk', 'TALK', '잡담', 'TALK'], ['bcut', 'B-CUT', '에셋 B컷', 'ASSET B-CUT'], ['archive', 'ARC', '짤뽑 아카이빙', 'ARCHIVE']];
 ACT.menu = () => {
-  const y = okUrl(S.bgm.youtube);
-  const last = S.bgm.asset ? '<button class="mi" data-act="bgm" style="width:100%;background:none;border:0;border-bottom:1px solid var(--ln);text-align:left;cursor:pointer"><span class="px">07</span><span><b>BGM 재생</b><small>THEME SONG</small></span><span aria-hidden="true">♪</span></button>'
-    : y ? '<a class="mi" href="' + esc(y) + '"><span class="px">07</span><span><b>유튜브 · 테마송</b><small>YOUTUBE ↗</small></span><span aria-hidden="true">↗</span></a>'
-    : '<div class="mi" style="opacity:.5"><span class="px">07</span><span><b>테마송</b><small>COMING SOON</small></span><span></span></div>';
+  const items = radioItems(), series = items.filter((q) => q.kind === 'series');
+  const sec = (k, l) => '<p class="dsec px">' + esc(T(k, l)) + '</p>';
   const d = layer('menu', '<button class="scrim" data-act="menuClose" aria-label="메뉴 닫기" tabindex="-1"></button><nav class="drawer" role="dialog" aria-modal="true" aria-label="전체 메뉴"><div class="dh"><span class="px">MENU / 메뉴</span><button class="btn sm" data-act="menuClose" aria-label="메뉴 닫기">✕</button></div>' +
-    MENU.map(([k, n, l, s]) => '<a class="mi" href="#' + k + '"><span class="px">' + n + '</span><span><b>' + esc(T('menu.' + k, l)) + '</b><small>' + esc(T('menu.' + k + '.s', s)) + '</small></span><span aria-hidden="true">→</span></a>').join('') + last +
-    '<p class="tail">' + esc(S.site.motto) + '<br>YEAR 2201 · ACCORD' + (U.owner ? '<br>' + admLink() : '') + '</p></nav>', 'menuClose');
+    (series.length ? sec('menu.sec1', 'CHANNELS · 첫 공개일') + series.map((q) => '<button class="mi" data-act="tuneTo" data-id="' + esc(q.id) + '"><span class="px">' + mmdd(q.day) + '</span><span><b>' + esc(q.name) + '</b><small>' + esc(q.rep ? '첫 공개 · ' + q.rep : fullDate(q.day)) + '</small></span><span aria-hidden="true">→</span></button>').join('') : '') +
+    (items.length > series.length ? '<button class="mi" data-act="toSats"><span class="px">S.W.</span><span><b>' + esc(T('menu.sw', '단편 봇 모음')) + '</b><small>SHORT WAVE</small></span><span aria-hidden="true">↓</span></button>' : '') +
+    sec('menu.sec2', 'PAGES · 페이지') +
+    MENU.map(([k, n, l, s]) => '<a class="mi" href="#' + k + '"><span class="px">' + n + '</span><span><b>' + esc(T('menu.' + k, l)) + '</b><small>' + esc(T('menu.' + k + '.s', s)) + '</small></span><span aria-hidden="true">→</span></a>').join('') +
+    '<p class="tail">' + esc(T('menu.tail', 'EVERY CHANNEL IS A FIRST DAY. STAY TUNED.')) + (U.owner ? '<br>' + admLink() : '') + '</p></nav>', 'menuClose');
   const dr = d.querySelector('.drawer');
   requestAnimationFrame(() => requestAnimationFrame(() => { dr.classList.add('on'); const f = dr.querySelector('.mi'); if (f) f.focus(); }));
 };
@@ -872,7 +898,7 @@ function noticeTabs(cur) {
   const n = REP.list ? REP.list.length : null;
   return '<nav class="ntabs" aria-label="공지와 오류 제보"><a href="#notice"' + (cur === 'n' ? ' aria-current="page"' : '') + '>' + esc(T('notice.tab1', '공지')) + '<small>' + S.notice.posts.length + '</small></a><a href="#notice-report"' + (cur === 'r' ? ' aria-current="page"' : '') + '>' + esc(T('notice.tab2', '오류 제보')) + (n != null ? '<small>' + n + '</small>' : '') + '</a></nav>';
 }
-const boardOff = () => (U.owner ? '<div class="empty"><span class="px">NOT CONNECTED</span><span>오류 제보와 잡담 좋아요는 아래 막대의 “사이트·BGM” 창에서 Supabase를 연결하면 켜져요. 연결 전까지 방문자에게는 이 탭이 안 보여요.</span></div>' : emptyBox('COMING SOON', '오류 제보 게시판은 준비 중이에요.'));
+const boardOff = () => (U.owner ? '<div class="empty"><span class="px">NOT CONNECTED</span><span>오류 제보와 잡담 좋아요는 아래 막대의 “사이트 설정” 창에서 Supabase를 연결하면 켜져요. 연결 전까지 방문자에게는 이 탭이 안 보여요.</span></div>' : emptyBox('COMING SOON', '오류 제보 게시판은 준비 중이에요.'));
 const repState = (r) => (r.status === 'done' ? ['ok', '해결'] : r.replied_at ? ['ok', '답변 완료'] : ['', '확인 중']);
 function adminCheckBar() { return U.owner && !REP.admin ? '<div class="addbar" style="margin:0 0 14px"><p>비밀글을 보고 답변하려면 관리 확인이 한 번 필요해요.</p><button class="btn sm" data-act="rAdmin">관리 확인</button></div>' : ''; }
 function boardList() {
@@ -941,7 +967,7 @@ PAGES.talk = {
         '<div class="tfoot">' + likeBtn(x.id) + edBtns('talk', x.id) + '</div></article>';
     }).join('');
     return nav('talk') + '<main class="wrap">' + head({ k: 'talk', eb: '06 · TALK', en: 'TALK', ko: '잡담', desc: '작업하다 생긴 잡담이랑 근황을 적어 둬요. 마음에 들면 ♥를 눌러 주세요.', meta: [['POSTS', String(posts.length)]] }) +
-      addBar('날짜가 최신인 글이 위로 올라가요. 글과 사진을 순서대로 넣을 수 있어요.' + (boardOn() ? '' : ' 좋아요 버튼은 “사이트·BGM” 창에서 Supabase를 연결하면 보여요.'), '<button class="btn sm pri" data-act="add" data-k="talk">+ 새 잡담</button>') +
+      addBar('날짜가 최신인 글이 위로 올라가요. 글과 사진을 순서대로 넣을 수 있어요.' + (boardOn() ? '' : ' 좋아요 버튼은 “사이트 설정” 창에서 Supabase를 연결하면 보여요.'), '<button class="btn sm pri" data-act="add" data-k="talk">+ 새 잡담</button>') +
       (cards ? '<div class="tcards">' + cards + '</div>' : emptyBox('NO POST', '아직 잡담이 없어요.', 'talk.empty')) + foot(['notice', '업데이트 공지']) + '</main>';
   }
 };
@@ -1150,7 +1176,7 @@ function boardErr(e) {
   if (/slow down/.test(m)) return '조금 있다가 다시 올려 주세요.';
   if (/password/.test(m)) return '비밀번호는 4자 이상 64자 이하로 써 주세요.';
   if (/bad input/.test(m)) return '제목과 내용을 확인해 주세요. (제목 80자, 내용 3000자까지)';
-  if (/not admin/.test(m)) return '관리 키가 맞지 않아요. 사이트·BGM 창에서 “설정 SQL 복사”를 다시 실행해 주세요.';
+  if (/not admin/.test(m)) return '관리 키가 맞지 않아요. 사이트 설정 창에서 “설정 SQL 복사”를 다시 실행해 주세요.';
   if (/busy/.test(m)) return '사람이 많아요. 잠시 뒤 다시 해 주세요.';
   if (e && (e.status === 404 || /function|schema cache/i.test(m))) return '게시판 설정이 아직 안 끝났어요.';
   return '잠시 뒤 다시 해 주세요.' + (e && e.status > 0 ? ' (' + e.status + ')' : '');
@@ -1522,9 +1548,10 @@ ACT.sbCheck = async () => {
 /* editor */
 const SW = ['#b8f566', '#9db4ff', '#ff6b4a', '#ff8fc8', '#ffd36b', '#7fe0d0', '#d6a2ff', '#c9ccc3'];
 const IMG_ACCEPT = 'image/png,image/jpeg,image/gif,image/webp';
-// Menu wording that sits inside links and buttons, so it is edited in the 사이트·BGM form instead of in place.
+// Menu wording that sits inside links and buttons, so it is edited in the 사이트 설정 form instead of in place.
 const WORDS = [['', '위쪽 메뉴 이름']].concat(NAVS.map(([k, , l]) => ['nav.' + k, l, l]),
   [['', '왼쪽 MENU 안의 이름']], MENU.reduce((a, [k, , l, s]) => a.concat([['menu.' + k, l, l], ['menu.' + k + '.s', l + ' 아래 작은 글씨', s]]), []),
+  [['menu.sec1', '채널 칸 제목', 'CHANNELS · 첫 공개일'], ['menu.sw', '단편 봇 모음 이름', '단편 봇 모음'], ['menu.sec2', '페이지 칸 제목', 'PAGES · 페이지'], ['menu.tail', 'MENU 맨 아래 문구', 'EVERY CHANNEL IS A FIRST DAY. STAY TUNED.']],
   [['', '첫 화면 MENU 버튼'], ['menu.tab', 'MENU 버튼 글씨', 'MENU'], ['menu.tab2', 'MENU 버튼 아래 글씨', '메뉴']]);
 const WITEM = { text: ['제목', '작은 제목 (선택)', '본문'], timeline: ['연도', '제목', '내용'], cards: ['이름', '꼬리표 (선택)', '설명'], glossary: ['용어', '원어 · 영문 (선택)', '뜻'] };
 const KIND = {
@@ -1533,7 +1560,8 @@ const KIND = {
   vol: { list: () => S.archive.vols, blank: () => ({ title: '', cat: U.archive.cat || S.archive.cats[0] || '', date: today(), tags: [], intro: '', color: '#b8f566', shots: [] }) },
   char: { list: () => S.chars, blank: () => { const c = U.memo.cat || S.charCats[0] || ''; return { code: '', name: '', cat: c, role: '', color: catColor(c, S.charCats), img: '', quote: '', chips: [], memos: [], real: '', secrets: [] }; } },
   wtab: { list: () => S.world.tabs, blank: () => ({ label: '', kind: 'text', items: [] }) },
-  talk: { list: () => S.talk.posts, first: 1, blank: () => ({ title: '', date: today(), blocks: [{ img: '', text: '' }] }) }
+  talk: { list: () => S.talk.posts, first: 1, blank: () => ({ title: '', date: today(), blocks: [{ img: '', text: '' }] }) },
+  chan: { list: () => S.radio.items, blank: () => ({ kind: 'short', date: today(), name: '', color: '#b8f566', wave: 'sine', rep: '', head: '', desc: '', quote: '', meta: '', tag: [], enter: '', chars: [{ name: '', tp: '', cd: '' }] }) }
 };
 function schema(k, tab) {
   const date = { k: 'date', l: '날짜', t: 'text', ph: 'YYYY.MM.DD' };
@@ -1555,8 +1583,22 @@ function schema(k, tab) {
       { k: 'dir', l: '이름표 방향', t: 'select', noEmpty: 1, opts: () => [['r', '오른쪽'], ['l', '왼쪽'], ['t', '위'], ['b', '아래']] }, { k: 'color', l: '색', t: 'color' }, { k: 'desc', l: '설명', t: 'textarea', rows: 3 }] }] };
     case 'talk': return { title: '잡담', fields: [{ k: 'title', l: '제목', t: 'text', req: 1 }, date,
       { k: 'blocks', l: '내용 (글과 사진을 순서대로)', t: 'list', add: '+ 글 칸 추가', bulk: 1, blank: () => ({ img: '', text: '' }), fields: [{ k: 'text', l: '글', t: 'textarea', rows: 6 }, { k: 'img', l: '사진 (선택)', t: 'image', max: 2000 }] }] };
-    case 'site': return { title: '사이트 · BGM', fields: [{ k: 'name', l: '사이트 이름 (로고)', t: 'text', req: 1 }, { k: 'sub', l: '로고 옆 작은 글씨', t: 'text' }, { k: 'motto', l: '슬로건', t: 'text' }, { k: 'bt', l: 'BGM 제목', t: 'text' }, { k: 'ba', l: 'BGM 제목 아래 작은 글씨', t: 'text' },
-      { k: 'bgm', l: 'BGM 파일', t: 'music', hint: 'mp3 · m4a · ogg · wav 같은 소리 파일을 올릴 수 있어요 (25MB까지). 수노에서 받은 mp3를 그대로 올리면 돼요.' }, { k: 'yt', l: '유튜브 링크 (선택)', t: 'text', ph: 'https://youtu.be/…', hint: '파일이 없을 때는 이 링크로 들으러 가요.' },
+    case 'chan': return { title: '채널 · 단편', fields: [
+      { k: 'kind', l: '종류', t: 'select', noEmpty: 1, opts: () => [['series', '시리즈 · 다이얼 위 채널'], ['short', '단편 · 채널 사이 짧은 방송']] },
+      { k: 'date', l: '첫 공개일', t: 'text', req: 1, ph: '2026.06.02', hint: '채널 번호가 되는 날짜예요. 다이얼은 이 날짜 순서로 저절로 놓여요.' },
+      { k: 'name', l: '이름', t: 'text', req: 1 },
+      { k: 'rep', l: '날짜 기준 캐릭터 (시리즈)', t: 'text', ph: '예: 현무', hint: '“첫 공개 · 현무”처럼 날짜 옆에 붙어요.' },
+      { k: 'color', l: '채널 색 (시리즈)', t: 'color' },
+      { k: 'wave', l: '파형 모양', t: 'select', noEmpty: 1, opts: () => R_WAVES },
+      { k: 'head', l: '수신 칸 첫 줄 (시리즈)', t: 'text', ph: '예: 2100 · BOSTON · POCHEON · BASEL' },
+      { k: 'quote', l: '대사 한 줄 (선택)', t: 'text' },
+      { k: 'desc', l: '소개', t: 'textarea', rows: 3 },
+      { k: 'meta', l: '작은 메모 (선택)', t: 'text', ph: '예: 절대재능 재단 준비 중' },
+      { k: 'tag', l: '채널을 잡으면 오른쪽 위에 뜨는 문구 (시리즈, 세 줄)', t: 'lines', rows: 3 },
+      { k: 'enter', l: '세계관 페이지 (시리즈, 선택)', t: 'text', ph: '#world 또는 https://…', hint: '비워 두면 “페이지 준비 중”으로 보여요. 이 사이트 안 페이지는 #world처럼 적어요.' },
+      { k: 'chars', l: '캐릭터 · 대화 링크', t: 'list', add: '+ 캐릭터', blank: () => ({ name: '', tp: '', cd: '' }), hint: '티팟과 케이브덕에 둘 다 있으면 링크를 둘 다 넣어요. 단편은 봇 하나만 넣으면 돼요.', fields: [
+        { k: 'name', l: '이름', t: 'text' }, { k: 'tp', l: '티팟 링크', t: 'text', ph: 'https://teapotchat.com/character/…' }, { k: 'cd', l: '케이브덕 링크', t: 'text', ph: 'https://caveduck.io/ko/characters/…' }] }] };
+    case 'site': return { title: '사이트 설정', fields: [{ k: 'name', l: '사이트 이름 (로고)', t: 'text', req: 1 }, { k: 'sub', l: '로고 옆 작은 글씨', t: 'text' }, { k: 'title', l: '브라우저 탭 제목', t: 'text' }, { k: 'motto', l: 'ACCORD 슬로건', t: 'text' },
       { t: 'h', l: '잡담 좋아요 · 오류 제보 연결 (Supabase)' }, { t: 'sbhelp' },
       { k: 'sbUrl', l: 'Project URL', t: 'text', ph: 'https://○○○○.supabase.co' }, { k: 'sbKey', l: 'anon public 키 (또는 sb_publishable_로 시작하는 키)', t: 'text', ph: 'eyJ… 또는 sb_publishable_…', hint: '공개해도 되는 키예요. secret / service_role 키는 넣지 마세요.' }, { t: 'sbtools' }]
       .concat(WORDS.map((w, i) => (w[0] ? { k: 'w' + i, l: w[1], t: 'text', ph: w[2] } : { t: 'h', l: w[1] }))) };
@@ -1593,7 +1635,6 @@ function fld(f, o, path) {
     }
     case 'color': return wrap('<div class="sw" role="group" aria-label="' + esc(f.l) + ' 고르기">' + SW.map((c) => '<button type="button" data-act="fcol" data-p="' + ep + '" data-v="' + c + '" style="background:' + c + '" aria-label="' + c + '" aria-pressed="' + (String(v || '').toLowerCase() === c) + '"></button>').join('') + '</div><input type="text"' + dp + ' value="' + esc(v) + '" placeholder="#b8f566" style="max-width:170px">');
     case 'image': return wrap('<div class="imgf"><div class="th">' + (v ? '<img src="' + esc(BLOB(v)) + '" alt="">' : '<div class="ph-img">NO IMAGE</div>') + '</div><div class="ac"><label class="btn sm">' + (v ? '사진 바꾸기' : '사진 올리기') + '<input type="file" class="sr" accept="' + IMG_ACCEPT + '" data-ch="fimg" data-p="' + ep + '"' + (f.max ? ' data-max="' + f.max + '"' : '') + '></label>' + (v ? '<button type="button" class="btn sm dan" data-act="fclr" data-p="' + ep + '">사진 빼기</button>' : '') + '<span class="hint" data-st="' + ep + '"></span></div></div>', true);
-    case 'music': return wrap('<div class="imgf"><div class="th" style="display:grid;place-items:center;font:700 26px Silkscreen,monospace;color:' + (v ? 'var(--lime)' : 'var(--mut)') + '" aria-hidden="true">♪</div><div class="ac"><span class="hint" data-st="' + ep + '">' + (v ? '파일이 등록돼 있어요.' : '등록된 파일이 없어요.') + '</span><label class="btn sm">' + (v ? '파일 바꾸기' : '파일 올리기') + '<input type="file" class="sr" accept="' + MUS_ACCEPT + '" data-ch="fmus" data-p="' + ep + '"></label>' + (v ? '<button type="button" class="btn sm dan" data-act="fclr" data-p="' + ep + '">파일 빼기</button>' : '') + '</div></div>', true);
     case 'list': {
       const items = Array.isArray(v) ? v : [];
       return '<div class="fld"><span class="lb">' + esc(f.l) + ' · ' + items.length + '</span>' + items.map((it, j) => '<div class="li"><div class="lh"><span>' + pad2(j + 1) + '</span><span class="ed"><button type="button" class="btn sm" data-act="fmv" data-p="' + ep + '" data-v="' + j + '" data-d="-1" aria-label="위로">↑</button><button type="button" class="btn sm" data-act="fmv" data-p="' + ep + '" data-v="' + j + '" data-d="1" aria-label="아래로">↓</button><button type="button" class="btn sm dan" data-act="frm" data-p="' + ep + '" data-v="' + j + '">빼기</button></span></div>' + f.fields.map((sf) => fld(sf, it, path + '.' + j + '.' + sf.k)).join('') + '</div>').join('') +
@@ -1617,7 +1658,7 @@ function openForm(k, id, tid) {
     item = pr[1] ? tab.memos.find((x) => x.id === pr[1]) : { t: '', blocks: [{ img: '', text: '' }] };
   } else if (KIND[k]) item = id ? KIND[k].list().find((x) => x.id === id) : KIND[k].blank();
   else if (k === 'site') {
-    item = { name: S.site.name, sub: S.site.sub, motto: S.site.motto, bt: S.bgm.title, ba: S.bgm.artist, bgm: S.bgm.asset, yt: S.bgm.youtube, sbUrl: S.board.url, sbKey: S.board.key };
+    item = { name: S.site.name, sub: S.site.sub, title: S.site.title, motto: S.site.motto, sbUrl: S.board.url, sbKey: S.board.key };
     WORDS.forEach((w, i) => { if (w[0]) item['w' + i] = T(w[0], w[2]); });
   }
   else if (k === 'whead') item = { lead: S.world.lead, meta: S.world.meta };
@@ -1657,7 +1698,6 @@ ACT.fmv = (t) => { const a = listAt(t.dataset.p), i = +t.dataset.v, j = i + +t.d
 ACT.fclr = (t) => { setP(F.d, t.dataset.p, ''); drawForm(); };
 
 /* uploads: files go straight into media/ in the GitHub repository, one commit per batch */
-const MUS_ACCEPT = '.mp3,.m4a,.mp4,.aac,.ogg,.oga,.opus,.wav,.webm,.flac,audio/*';
 const MAX_UP = 25 * 1024 * 1024;
 const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp' };
 function upErr(e) {
@@ -1736,14 +1776,6 @@ CH.fimg = async (t) => {
   try { const r = await uploadAll([file], 'image', +t.dataset.max || 0); if (F !== ref) return; setP(F.d, p, r.done[0].path); drawForm(); }
   catch (e) { stat(p, ''); toast(upErr(e)); }
 };
-CH.fmus = async (t) => {
-  const file = t.files && t.files[0], p = t.dataset.p, ref = F;
-  t.value = '';
-  if (!file || !F) return;
-  stat(p, '올리는 중… (음악 파일은 조금 걸려요)');
-  try { const r = await uploadAll([file], 'music'); if (F !== ref) return; setP(F.d, p, r.done[0].path); drawForm(); toast('올렸어요. “반영하기” 다음 “사이트에 저장”까지 눌러 주세요.'); }
-  catch (e) { stat(p, ''); toast(upErr(e)); }
-};
 CH.fbulk = async (t) => {
   const files = Array.from(t.files || []), p = t.dataset.p, ref = F, f = defAt(p);
   t.value = '';
@@ -1781,8 +1813,17 @@ ACT.formApply = () => {
   for (const f of F.sch.fields) if (f.req && !String(d[f.k] == null ? '' : d[f.k]).trim()) { toast('“' + f.l + '” 칸을 채워 주세요.'); const i = LAYER.querySelector('[data-p="' + f.k + '"]'); if (i) i.focus(); return; }
   trimAll(d);
   if (F.k === 'talk') d.blocks = (d.blocks || []).filter((b) => b.img || String(b.text || '').trim());
+  if (F.k === 'chan') {
+    const day = dayOf(d.date);
+    if (day == null) { toast('첫 공개일은 2026.06.02처럼 적어 주세요.'); const i = LAYER.querySelector('[data-p="date"]'); if (i) i.focus(); return; }
+    d.date = fullDate(day);
+    d.chars = (d.chars || []).filter((c) => c.name || c.tp || c.cd);
+    const bad = d.chars.find((c) => (c.tp && !okUrl(c.tp)) || (c.cd && !okUrl(c.cd)));
+    if (bad) { toast('“' + (bad.name || '이름 없는 캐릭터') + '”의 링크는 https:// 로 시작해야 해요.'); return; }
+    if (d.enter && !/^#[a-z]+(-[A-Za-z0-9_-]+)?$/.test(d.enter) && !okUrl(d.enter)) { toast('세계관 페이지는 #world 같은 사이트 안 주소나 https:// 링크로 적어 주세요.'); return; }
+    if (d.kind === 'series') d.color = col(d.color, '#b8f566');
+  }
   if (F.k === 'site') {
-    if (d.yt && !okUrl(d.yt)) { toast('유튜브 링크는 https:// 로 시작해야 해요.'); return; }
     const nb = { url: String(d.sbUrl || '').replace(/\/+$/, ''), key: String(d.sbKey || '').replace(/\s+/g, '') };
     if (nb.url || nb.key) {
       if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(nb.url)) { toast('Project URL은 https://○○○○.supabase.co 모양이에요.'); return; }
@@ -1790,9 +1831,7 @@ ACT.formApply = () => {
       if (/^eyJ/.test(nb.key)) { try { const pl = JSON.parse(atob(nb.key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); if (pl.role && pl.role !== 'anon') { toast('service_role 키 말고 anon public 키를 넣어 주세요.'); return; } } catch (e) { /* not a readable token; let the server decide */ } }
     }
     if (nb.url !== S.board.url || nb.key !== S.board.key) { S.board = nb; REP.list = null; REP.admin = null; REP.at = 0; }
-    S.site.name = d.name; S.site.sub = d.sub; S.site.motto = d.motto;
-    S.bgm.title = d.bt; S.bgm.artist = d.ba; S.bgm.asset = d.bgm || ''; S.bgm.youtube = d.yt || '';
-    if (AUD && AUD.dataset.id !== S.bgm.asset) { AUD.pause(); AUD = null; }
+    S.site.name = d.name; S.site.sub = d.sub; S.site.title = d.title || d.name; S.site.motto = d.motto;
     WORDS.forEach((w, i) => { if (!w[0]) return; const v = String(d['w' + i] || '').trim(); if (!v || v === w[2]) delete S.text[w[0]]; else S.text[w[0]] = v; });
   } else if (F.k === 'memo') {
     const ch = S.chars.find((c) => c.id === F.tab);
@@ -1819,6 +1858,7 @@ ACT.formApply = () => {
     if (F.isNew) { d.id = uid(F.k.charAt(0)); if (K.first) list.unshift(d); else list.push(d); }
     else { const i = list.findIndex((x) => x.id === d.id); if (i >= 0) list[i] = d; else list.push(d); }
     if (F.k === 'wtab') U.world.tab = d.id;
+    if (F.k === 'chan') U.radio.target = d.id; // the dial turns to the channel that was just written
     if (F.k === 'char') { U.memo.id = d.id; U.secret.id = d.id; if (CUR.page === 'memo' || CUR.page === 'secret') replaceHash(CUR.page + '-' + d.id); }
   }
   closeForm(); markDirty(); render(true);
@@ -1909,7 +1949,7 @@ ACT.reload = () => location.reload();
   }
   if (!d) { try { d = await loadPublic(); } catch (e) { d = null; } }
   if (!d || typeof d !== 'object') {
-    VIEW.innerHTML = '<div class="boot err"><b>ACCORD</b><p>내용을 불러오지 못했어요.</p><button class="btn" data-act="reload">다시 불러오기</button></div>';
+    VIEW.innerHTML = '<div class="boot err"><b>' + esc(S.site.name) + '</b><p>내용을 불러오지 못했어요.</p><button class="btn" data-act="reload">다시 불러오기</button></div>';
     return;
   }
   S = normalize(d); SAVED = JSON.stringify(S); READY = true;
