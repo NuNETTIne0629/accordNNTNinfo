@@ -177,6 +177,7 @@ label.btn:focus-within{outline:2px solid var(--lime);outline-offset:2px}
 .aus .top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 14px;border-bottom:1px solid var(--ln);font:12px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--mut)}
 .aus .top b{color:var(--lime);font-weight:500}
 .mapbox{position:relative;max-width:980px;margin:0 auto}
+.mapbox canvas.pix{display:block;width:100%;height:auto;image-rendering:pixelated}
 .pin{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;display:grid;place-items:center;padding:0;background:none;border:0;cursor:pointer}
 .pin i{width:12px;height:12px;background:var(--c,var(--lime));box-shadow:0 0 0 3px var(--bg)}
 .pin::before{content:"";position:absolute;width:12px;height:12px;border:2px solid var(--c,var(--lime));animation:ping 2s ease-out infinite}
