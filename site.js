@@ -59,6 +59,159 @@ function radioDefaults() {
   ];
 }
 
+// The world shown under the radio for each series channel: a lead, a few facts, then tabs of text,
+// timelines, cards or glossaries. ACCORD's came from its old world page; these fill the others once.
+function worldDefaults() {
+  const tab = (id, label, kind, items) => ({ id, label, kind, items: items.map((x, i) => Object.assign({ id: 'i' + (i + 1), t: x[0], s: x[1], b: x[2] }, x[3] ? { c: x[3] } : {})) });
+  const meta = (rows) => rows.map(([k, v]) => ({ k, v }));
+  return {
+    'ch-ineung': {
+      map: '', motto: '세상은 변했다. 정확히는, 원래부터 변해있었다.',
+      lead: '2026년, 조금 다른 대한민국.\n수인과 영물, 초능력자가 사람과 어울려 산다. 그것만 빼면 구조도 역사도 우리가 아는 현대 사회와 같다.\n한반도를 지켜 온 사방신과 해태 같은 대영물은 지금 대기업 회장이거나 청와대 근무자다.\n이들의 민원과 적응은 시청 이종족 관리국 공무원의 몫이다.',
+      meta: meta([['YEAR', '2026'], ['PLACE', '대한민국'], ['SPECIES', '인간 · 수인 · 영물'], ['ABILITY', '초능력 S–F 등급'], ['GUARDIANS', '사방신 · 해태'], ['OFFICE', '이종족 관리국']]),
+      pins: [],
+      tabs: [
+        tab('overview', '개요', 'text', [
+          ['기본 정보', 'BASICS', '무대는 2026년의 대한민국.\n수인, 영물, 초능력이 있다는 것만 빼면 현대 사회와 구조도 역사도 똑같다.\n종족과 상관없이 같은 법 아래 살고, 이종족도 등록증을 받는다.'],
+          ['수인', 'BEASTFOLK', '동물과는 엄연히 다른 종으로 분류되는 종족.\n몸에 동물의 특성이 있고, 말하고 생각할 수 있어야 수인으로 인정받는다.'],
+          ['영물', 'SPIRIT', '오래된 물건이나 오래된 믿음에서 태어나는 종.\n도깨비, 뱀파이어, 엘프처럼 이야기 속에서만 보던 존재들이 여기 속한다.\n모든 영물은 영력을 써서 사람 모습이 될 수 있다.'],
+          ['대영물', 'GREAT SPIRIT', '영물 중에서도 격이 높은 존재.\n사방신과 해태 같은 한반도의 수호신이 대표적이고, 다른 나라에서는 성유물 같은 것이 오래 흘러 대영물이 되기도 한다.\n사람 모습이 될 때 영력이 거의 들지 않는다.'],
+          ['초능력', 'ABILITY', '몸이나 종족 특성과는 따로인 능력.\n타고나거나 특정 조건을 채워 생기고, 사라진 사례는 아직 없다. 종족과 상관없이 가질 수 있다.\n대한민국은 S부터 F까지 등급을 매기고, 초능력 면허증이 있어야만 쓸 수 있다.'],
+          ['사회', 'SOCIETY', '이종족 민원은 끝이 없다. 지난달 가장 많이 들어온 민원은 강아지 수인의 전봇대 마운팅을 보고 수군대는 게 인권침해 아니냐는 것이었다.\n현 대통령 유철기도 오래된 빗자루에서 태어난 도깨비 영물이라, 영물 복지에 특히 신경 쓴다.']
+        ]),
+        tab('timeline', '연표', 'timeline', [
+          ['일제강점기', '수호 대영물들의 전쟁', '사방신과 해태가 국토를 지키려 싸웠다.\n북방의 현무는 강원도까지 내려와 싸우다 힘을 한계 이상으로 써서, 태백산 골짜기에서 100년 동안 잠들었다.'],
+          ['6·25 전쟁', '지킬 이를 잃다', '서울이 여러 번 함락됐다.\n지켜야 할 왕가는 사라졌고 같은 민족끼리 싸우는 전쟁 속에서, 수호 영물들도 누구를 지켜야 하는지 혼란을 겪었다.'],
+          ['근현대', '국가 체계 속으로', '대영물들이 국가 체계에 들어가면서 권능은 규제를 받고, 힘은 사업의 모습으로 바뀌었다.\n백호는 경호업체를 세우고, 청룡과 주작은 저마다 모시는 가문과 함께 대기업을 꾸렸다. 해태는 청와대에서 수도를 지킨다.'],
+          ['2026.03', '현무, 깨어나다', '100년 만에 현무가 태백산에서 깨어났다.\n이종족 관리국이 현무의 현대사회 적응을 전담하게 됐다.'],
+          ['2026', '현재', '사이비 종교 신수승천단이 세를 넓히며 길거리 포교에 한창이다.']
+        ]),
+        tab('places', '기관 · 장소', 'cards', [
+          ['이종족 관리국', '정부서울시청 4~6층', '영물과 수인의 등록증 발급과 생활 민원을 맡는 부서. 지역마다 시청에 있다.\n말이 좋아 관리국이지, 황당한 민원을 밤새 처리하는 격무 부서다.\n최근 100년 만에 깨어난 현무의 현대사회 적응을 전담하게 됐다.', '#5cc8ff'],
+          ['초능력자 관리국', '정부서울시청 8~9층', '인간과 이종족을 가리지 않고 초능력자에게 면허증을 내주고 등급을 매긴다. 남용과 불법 사용 단속, 민간 특수 기업과의 조율도 맡는다.\n예산이 넉넉한 엘리트 부서라 아래층 이종족 관리국의 질투를 한 몸에 받는다.\n지하 5층에 능력 통제를 훈련하는 훈련장이 있다.', '#5cc8ff'],
+          ['청와대', '수도 서울의 수호', '수도의 수호 대영물 해태가 근무하는 곳.\n지하에는 이종족관리국 서울본부와 대영물 응접실, 봉인실이 있고, 가장 깊은 곳에 수도결계의 핵심부가 있다.', '#c9ccc3'],
+          ['(주)백호경호', '서울 서초구 · 서쪽의 백호', '서쪽의 수호 대영물 백호가 회장인 경호업체. 본사 빌딩 지하에 특수 훈련장과 무기 격납고가 있다.\n이 근방에서 위험한 짓을 하면 큰일 난다.\n일의 특성상 초능력자 관리국에서 벌금딱지를 자주 받는다.', '#c9ccc3'],
+          ['(주)독도푸드', '대전 · 동쪽의 청룡', '동쪽의 수호 대영물 청룡을 회장 가문이 모시는 식품 대기업.\n본사는 대전이고, 서울 강남점 지하에는 연구 온실이 있다. 학생 견학도 자주 온다.', '#c9ccc3'],
+          ['(주)제주물산', '제주 · 남쪽의 주작', '남쪽의 수호 대영물 주작을 회장 가문이 모시는 유통·관광 대기업.\n본사는 제주, 서울에선 명동을 중심으로 식당과 찜질방을 운영한다.', '#c9ccc3'],
+          ['신수승천단', '북한산 · 사이비 종교', '영물과 수인을 앞세워 사기를 친다고 소문난 사이비 종교. 본거지는 북한산 깊은 골짜기다.\n겉으로는 영물 문화재 보호, 이종족 사회 적응 멘토링, 명상센터 운영을 내세운다.\n전국 산 곳곳에 절과 명상센터가 있고, 길에서 과제를 핑계로 포교한다.', '#ff6b4a']
+        ]),
+        tab('terms', '용어', 'glossary', [
+          ['사방신', '四方神', '동서남북을 지키는 수호 대영물. 동쪽 청룡, 서쪽 백호, 남쪽 주작, 북쪽 현무.'],
+          ['해태', '수도의 수호 영물', '수도 서울을 지키는 대영물. 선악을 가리는 힘이 있다.'],
+          ['영력', '靈力', '영물이 쓰는 힘. 사람 모습을 유지하는 데에도 든다.'],
+          ['인간화', 'HUMAN FORM', '영물이 사람 모습이 되는 것. 보통 영물은 영력을 쓰고, 대영물은 거의 들지 않는다.'],
+          ['본체', 'TRUE FORM', '영물의 원래 모습. 대영물의 본체는 건물만큼 크기도 해서, 지정 구역 밖에서는 사람 모습을 유지해야 한다.'],
+          ['초능력 면허증', 'LICENSE', '초능력을 쓰려면 꼭 있어야 하는 면허. 초능력자 관리국이 S부터 F까지 등급을 매겨 내준다.'],
+          ['이종족 등록증', 'REGISTRATION', '수인과 영물의 신분증. 이종족 관리국이 발급한다.'],
+          ['수도결계', 'CAPITAL WARD', '서울을 지키는 결계. 핵심부는 청와대 지하 깊은 곳에 있다.']
+        ])
+      ]
+    },
+    'ch-mf': {
+      map: '', motto: '우리는 살아남기를 택했다.',
+      lead: '2100년, 좀비가 뒤덮은 지구.\n2099년 초 스위스의 한 제약 연구 단지에서 시작된 감염은 한 달 만에 온 세계로 번졌고, 열 달 만에 정부와 군대, 병원과 통신이 멈췄다.\n멸망을 미리 믿은 소수는 바다 밑 해저도시로 내려갔다.\n땅에 남은 사람들은 무리를 지어 버티고, 절대재능 재단은 바다 밑에서 그들을 지켜볼 뿐이다.',
+      meta: meta([['YEAR', '2100'], ['PLACE', '지상 · 전 세계'], ['OUTBREAK', '2099 · 스위스'], ['FOUNDATION', 'Meridian Foundation'], ['HAVEN', '해저도시 · 교신 두절'], ['THEME', '인간찬가']]),
+      pins: [],
+      tabs: [
+        tab('overview', '개요', 'text', [
+          ['기본 정보', 'BASICS', '지금은 2100년. 좀비 사태가 시작된 지 1년쯤 지났다.\n나라와 국경, 법은 사실상 의미를 잃었다.\n이야기는 세계 곳곳의 지상에서, 저마다의 자리에서 따로 벌어진다.'],
+          ['좀비 사태', 'OUTBREAK', '2099년 초 스위스의 대형 제약 연구 단지에서 첫 사태가 터졌다.\n스위스 정부와 제약업계는 통제할 수 있는 병이라 보고 숨겼고, 그 탓에 다른 나라들은 좀비가 있다는 것도, 어떻게 옮는지도 몰랐다.\n감염은 약 한 달 만에 전 세계로 번졌다.'],
+          ['붕괴', 'COLLAPSE', '병원과 군 의료시설이 초기 감염의 중심이 되면서 선진국의 군대와 의료 체계부터 무너졌다.\n개발도상국과 호주 등 일부 지역은 생존율이 비교적 높았다.\n약 열 달 만에 정부, 군대, 경찰, 의료, 대규모 통신망이 모두 멈췄다.'],
+          ['기원', 'ORIGIN', '제약 연구 단지에서 시작됐다는 것 말고 확인된 것은 없다.\n누가, 왜, 어떻게 퍼뜨렸는지는 소문만 무성하다.'],
+          ['좀비', 'THE DEAD', '제대로 헤엄치지는 못하지만 물에 뜬 채 떠다니며, 가까이 닿는 것을 붙잡으려 한다.\n감염된 부위를 잘라 내면 산다는 말이 돌지만, 검증된 적 없는 소문이다.'],
+          ['생존자', 'SURVIVORS', '사람들은 무리를 지어 공장, 병원, 마트, 아파트, 지하철역 같은 곳을 거점 삼아 산다.\n물이 가장 먼저고, 식량과 약, 연료는 늘 모자란다.\n무기를 꺼내지 않는다는 암묵적 규칙 아래 물물교환 장터가 서기도 하지만, 약탈과 습격도 흔하다.']
+        ]),
+        tab('timeline', '연표', 'timeline', [
+          ['????', '재단 창립', 'Meridian Foundation이 세워졌다. 누가, 언제, 왜 세웠는지는 밝혀지지 않았다.'],
+          ['2078', '7Days 유산상속게임', '사이드 스토리.'],
+          ['2090', '바다 밑 도시', '멸망을 예견한 극소수가 바다 밑 도시를 비밀리에 짓기 시작했다. 절대재능 무당과 점술가, 예언가들의 말이 계기였다.'],
+          ['2099 초', '인류 멸망의 시작', '스위스의 제약 연구 단지에서 첫 좀비 사태가 일어났다. 은폐되는 사이 감염은 한 달 만에 세계로 번졌다.'],
+          ['2099', '인류는 바다로 향했다', '절대재능인의 약 절반과 큰돈과 권력을 가진 소수가 해저도시로 내려갔다. 그 뒤로 지상과의 교신은 끊겼다.'],
+          ['2099 말', '붕괴', '사태 열 달 만에 정부, 군대, 경찰, 의료, 통신이 기능을 잃었다. 국경과 법은 사실상 사라졌다.'],
+          ['2100', '인류는 땅에 남기로 했다', '땅에 남은 사람들의 이야기. 시리즈의 지금.'],
+          ['????', '백신은 개발되는가?', '아직 아무도 모른다.']
+        ]),
+        tab('foundation', '절대재능 재단', 'cards', [
+          ['MERIDIAN FOUNDATION', '절대재능 재단 · M.F.', '절대재능인을 후원하는 재단.\n한 분야에서 사람이 닿을 수 있는 정점에 오른 이를 분야마다 한 명씩 골라 후원한다. 절대재능인이 아예 없는 분야도 있다.\n오래전 어느 대부호가 세웠다는 말도, 강대국들이 재능인을 모으려 세웠다는 말도 있지만 밝혀진 것은 없다. 후원금이 어디서 오는지도 모른다.', '#ff6b5e'],
+          ['제안', 'THE OFFER', '출신과 상관없이 정점에 오르면 재단의 제안이 온다.\n· 비공개 칭호 ‘절대재능 OOO’\n· 원하는 신체 부위에 새기는 생체인식 타투(絶対才能)\n· 정기적인 최소생활비 또는 활동비\n· 분야 활동에 필요한 자금과 장비\n거절할 수 있다. 다만 한 번 거절하면 재단은 다시 찾아오지 않고, 그 분야는 그를 넘는 사람이 나올 때까지 비워 둔다.', '#ff6b5e'],
+          ['평가', 'THE JUDGE', '평가 기준은 내규라 비공개다.\n‘절대재능 판별자’라는 절대재능인이 후보를 평가한다는 소문만 돈다.', '#ff6b5e'],
+          ['해저도시', 'UNDERSEA CITY', '감염도 물자 부족도 없는 ‘해저낙원’이라는 소문이 있지만, 실제 사정은 알려지지 않았다.\n지상과의 교신은 양쪽 모두 끊겼고, 해저도시 사람들은 지상인을 구하러 돌아오지 않는다.\n타투를 새기는 절대재능 타투이스트도 그곳으로 내려갔다.', '#c9ccc3'],
+          ['관측', 'OBSERVATION', '재단은 타투로 절대재능인 전원의 생존과 위치를 파악한다.\n해저도시에서 지상의 무인 관측시설을 통해 받기만 할 뿐, 지상에서 재단에 연락할 방법은 없다.', '#c9ccc3'],
+          ['보급', 'SUPPLY', '땅에 남은 자율 안드로이드가 정해진 경로를 돌며 절대재능인에게 최소한의 물자를 두고 간다.\n식량, 물, 진통제, 소염제, 구급키트, 계절 옷, 분야별 최소 장비.\n시기와 장소는 재단이 정하고, 양은 겨우 버틸 만큼이다. 멸망 전에 쌓아 둔 창고의 물자라 끝이 있다.', '#c9ccc3'],
+          ['새 칭호', 'NEW TITLES', '멸망 뒤에도 선정은 계속된다.\n일부 안드로이드가 새 후보를 찾아 자료를 모으고, 선정되면 제안을 전하고 타투를 새긴다.\n생존 전문가, 좀비 처리 전문가처럼 멸망 뒤 중요해진 분야에서도 절대재능인이 나온다.', '#c9ccc3']
+        ]),
+        tab('terms', '용어', 'glossary', [
+          ['M.F.', 'Meridian Foundation', '절대재능 재단의 통칭. 암암리에 이렇게 불린다.'],
+          ['절대재능', '絶対才能', '재단이 인정한 한 분야의 정점. 칭호는 공개되지 않는다.'],
+          ['생체인식 타투', 'BIOMETRIC TATTOO', '絶対才能 네 글자를 새긴 타투. 재단이 생존과 위치를 읽어 들이는 통로이기도 하다.'],
+          ['절대재능 판별자', 'THE JUDGE', '후보를 평가한다는 소문 속의 절대재능인. 실재하는지는 모른다.'],
+          ['공석', 'VACANT', '제안을 거절한 분야. 그를 넘는 사람이 나올 때까지 비워 둔다.'],
+          ['해저낙원', 'UNDERSEA PARADISE', '해저도시를 두고 떠도는 소문 속 이름.'],
+          ['보급 안드로이드', 'FOUNDATION ANDROID', '말도 인격도 없는 자율 기계. 물자를 두고 떠날 뿐, 구조도 호위도 전투도 하지 않는다.'],
+          ['무리', 'GROUP', '함께 다니며 버티는 생존자 집단.']
+        ])
+      ]
+    },
+    'ch-legacy': {
+      map: '', motto: '사람들은 여전히 기도하고, 신은 여전히 답이 없다.',
+      lead: '침묵력 273년, 서기 2218년.\n1945년, 신은 ‘이제 내가 없어도 다들 잘 하네’ 하고 스스로 자리를 내려놓았다. 사람들은 기도에 답이 끊긴 것만 알 뿐, 신이 죽은 줄은 모른다.\n신의 유해에서 흘러나온 에테르가 전기를 먹어 치우자, 인류는 전기를 버리고 증기로 돌아갔다.\n무대는 북서유럽의 섬나라 노디아 공화국, 그 수도 에녹이다.',
+      meta: meta([['YEAR', '침묵력 273 (2218)'], ['NATION', '노디아 공화국'], ['CAPITAL', '에녹 · Enoch'], ['LANGUAGE', '영국식 영어'], ['POWER', '증기 · 가스등'], ['HAZARD', '에테르']]),
+      pins: [],
+      tabs: [
+        tab('overview', '개요', 'text', [
+          ['기본 정보', 'BASICS', '지금은 침묵력 273년, 서기 2218년.\n무대는 북서유럽의 섬나라 노디아 공화국과 수도 에녹.\n전기 대신 증기와 가스로 돌아가는 문명이 273년 동안 따로 발전해 왔다. 폐허가 아니라 활기찬 생활 도시다.'],
+          ['신의 죽음', 'THE SILENCE', '신은 인간과 아나테마, 로고스를 만들었다.\n서기 1945년 2차대전이 끝난 직후, 인간들이 알아서 잘 해 나가는 걸 보고 신은 스스로 역할을 내려놓았다. 안식년 겸 영원한 죽음이다. 살해도 반란도 음모도 아니다.\n유해는 신계 CIVITAS에 그대로 남아 있고, 치울 이가 없다.\n인류는 기도의 응답이 끊겼다는 것까지만 안다.'],
+          ['에테르', 'AETHER', '신의 생명활동에 딸려 나오던 부산물. 사람으로 치면 각질이나 머리카락 같은 것이다.\n전기를 먹고, 먹을수록 짙어진다. 예전엔 드물게만 보여서 귀신이나 마귀로 불렸다.\n신이 죽은 뒤 유해에서 계속 흘러나와 인간계에 쌓이고 있다. 보통 사람 눈에는 거의 보이지 않는다.'],
+          ['농도', 'DENSITY', '에테르는 기계가 아니라 전기를 먹는다. 심장 박동과 신경도 전기 신호라, 충분히 짙어지면 사람과 동물을 잡아먹는다.\n· 옅음: 신기 있는 사람 눈에만 어른거린다.\n· 보통: 전등이 깜빡이고 계기가 헛돈다. 오래 있으면 나른하다.\n· 짙음: 전기 설비가 완전히 멎는다. 손발이 저리고 감각이 둔해진다.\n· 위험: 보통 사람 눈에도 검게 뭉쳐 보인다. 포식이 시작되어 통제선을 치고 대피한다.'],
+          ['대응', 'RESPONSE', '교회는 예배와 위로 말고도 신앙으로 에테르를 약하게 하고 주민을 돕는다. 가톨릭과 개신교, 성경이 실제로 있다.\n시청은 신고·대피·통제·복구 행정을, 민간 퇴마사는 탐지와 현장 대응을, 기술자는 시설 수리를 맡는다.'],
+          ['증기 문명', 'STEAM', '조명은 가스등, 연락과 배송은 우편과 공압관, 전령이 맡는다.\n온수와 난방, 기계에는 연료와 물, 압력, 윤활, 부품과 정비가 필요하다.\n증기 기술은 273년 동안 따로 발전해서, 현실의 19세기 수준에 머물러 있지 않다.']
+        ]),
+        tab('timeline', '연표', 'timeline', [
+          ['1945', '신이 자리를 내려놓다', '2차대전 종전 직후, 신이 스스로 영원한 죽음을 택했다.'],
+          ['1946 · 침묵력 원년', '침묵의 시작', '기도에 응답이 없다는 것이 확인되고, 각국이 새 역법을 쓰기 시작했다.'],
+          ['침묵력 10~30년대', '대정전', '에테르가 급증하면서 대규모 정전과 설비 고장이 되풀이됐다.'],
+          ['침묵력 30~60년대', '증기로', '전기 문명을 버리고 증기기관을 다시 개발했다. 종전 이전에 쌓은 전기 시설은 통째로 갈아엎었다.'],
+          ['침묵력 273 · 2218', '현재', '증기 문명이 오래 자체 발전해 온 지금. 기도는 아직도 신계에 접수되고 있다.']
+        ]),
+        tab('beings', '존재', 'cards', [
+          ['신', 'GOD', '인간과 아나테마, 로고스를 만든 창조주.\n인간의 기도와 소원을 듣고, 아나테마에게 일을 맡겼다.\n1945년 스스로 역할을 내려놓았다. 숨은 가해자도 부활 계획도 없다.', '#e7b25a'],
+          ['아나테마', 'ANATHEMA', '신에게서 창조의 권능을 받은 존재. 로고스와 반대로 무언가를 없앨 수는 없다.\n신계의 행정 조직 OFFICIUM에 속해, 신명(神命)을 근거로 인간계에 개입한다.\n인간계에 잘 나오지 않아 사람 모습이 서툴고, 일부는 몸이 기계화되어 있다.\n결재해 줄 신이 없어 273년치 미결 기도가 쌓였고, 그 때문에 반쯤 고장 나 있다.', '#c9ccc3'],
+          ['로고스', 'LOGOS', '신에게서 파괴의 권능을 받은 존재.\n혼자서, 또는 인간과 계약해서 에테르를 처리해 왔다. 아나테마보다 인간계에 훨씬 익숙하다.\n힘의 순서는 계약 없는 로고스 < 아나테마 < 계약한 로고스.', '#c9ccc3'],
+          ['인간', 'HUMAN', '신이 죽은 줄 모른 채 여전히 기도한다.\n에테르는 인간에게 골칫거리지만, 아나테마와 로고스에게는 별식이다.', '#c9ccc3']
+        ]),
+        tab('nodia', '노디아', 'cards', [
+          ['노디아 공화국', 'NODIA', '북서유럽의 섬나라. 선출된 정부와 의회가 다스리는 공화국이라 왕실은 없다.\n공용어는 영국식 영어, 수도는 에녹.\n주요 산업은 증기기관, 정밀기계, 철도, 조선, 인쇄, 섬유, 해상무역.', '#e7b25a'],
+          ['웰런', 'WELLAN · 남동부', '강 유역과 평야. 인구와 상업이 모여 있고 철도와 수운이 발달했다. 수도 에녹이 있다.', '#c9ccc3'],
+          ['노르웰', 'NORWELL · 북부', '구릉과 산악 지대. 광산, 저수지, 기계공장과 산간 마을이 있다.\n주요 도시 던릭(Dunrick)은 광업과 기관 제작으로 큰 산업도시다.', '#c9ccc3'],
+          ['웨스콧', 'WESCOTT · 서부', '서부 해안과 완만한 목초지. 농업과 해상무역이 발달했다.\n주요 도시 마렌포트(Marenport)는 여객선과 화물선이 드나드는 항구도시다.', '#c9ccc3']
+        ]),
+        tab('enoch', '에녹', 'cards', [
+          ['에녹', 'ENOCH · 수도', '웰런 지방에 있는 노디아의 수도. 웰런강이 서쪽에서 동쪽으로 도시를 가로질러 바다로 이어진다.\n젖은 벽돌과 포석, 가스등, 철제 난간, 굴뚝과 배관이 흔하고, 흐리고 비 오는 날이 많다. 새벽과 저녁엔 강가에 안개가 낀다.', '#e7b25a'],
+          ['제1지구', '행정', '강 북안 중앙. 정부청사, 의회, 시청, 중앙 시계탑, 기록보관소와 공공 게시판.\n에테르 신고, 민원, 허가, 기록 열람을 처리한다.', '#c9ccc3'],
+          ['제2지구', '상업 · 문화', '1지구 북쪽. 백화점, 극장, 서점, 찻집, 대학, 박물관, 신문사와 노점.\n도시의 사건과 목격담이 신문으로 퍼지는 출발점이다.', '#c9ccc3'],
+          ['제3지구', '주거', '강 북안 서쪽의 오래된 주택가. 벽돌 연립주택과 좁은 골목, 다락과 반지하.\n시장, 빵집, 헌책방, 수리점과 종교시설이 있다.', '#c9ccc3'],
+          ['제4지구', '철도 · 운송', '강 남안 중앙. 철골과 유리 지붕의 중앙역, 우편 집하장, 운송회사, 여관과 식당.\n출발 안내판은 기계식이다.', '#c9ccc3'],
+          ['제5지구', '공업', '강 남안 동쪽. 대형 공장과 가족 공방, 부품점, 굵은 배관과 굴뚝.\n노동자 주택과 식당, 학교도 있어 평범한 생활이 이어진다.', '#c9ccc3'],
+          ['제6지구', '부두 · 창고', '도시 동쪽 강변. 화물부두, 세관, 수산시장, 선박 수리장, 창고와 크레인.\n선박이나 창고의 에테르 문제로 일부 구역이 잠시 통제되기도 한다.', '#c9ccc3']
+        ]),
+        tab('terms', '용어', 'glossary', [
+          ['침묵력', 'SILENT ERA', '서기 1946년을 원년으로 하는 역법. 서기 = 침묵력 + 1945.\n신이 죽은 걸 확인했다는 뜻이 아니라, 응답이 끊긴 걸 두고 붙인 이름이다.'],
+          ['CIVITAS', '키비타스', '신과 아나테마가 속한 신계. 신의 유해가 남아 있다. 인간에게 공개된 곳이 아니다.'],
+          ['OFFICIUM', '오피시움', '신계의 행정 조직. 아나테마가 여기 소속되어 일한다.'],
+          ['신명', '神命', '신이 내린 명령. 아나테마가 인간계에 개입하는 근거다. 이제 새 신명을 내릴 이가 없다.'],
+          ['미결기도', 'PENDING PRAYER', '결재해 줄 신이 없어 처리되지 못하고 쌓인 기도. 기도는 지금도 접수되고 있다.'],
+          ['IMAGO', '이마고', '아나테마와 로고스의 본래 형태, 본체.'],
+          ['VESTIS', '베스티스', '인간계에서 활동하고 소통할 때 쓰는 인간형.'],
+          ['진명', 'TRUE NAME', '아나테마와 로고스 대부분의 진짜 이름. 사람의 성대 하나로는 정확히 발음할 수 없다. 안다고 해서 지배하거나 계약할 권한이 생기지는 않는다.'],
+          ['퇴마사', 'EXORCIST', '에테르를 찾아내고 현장에서 대응하는 민간 직업.'],
+          ['대정전', 'BLACKOUT', '침묵력 10~30년대, 에테르가 급증해 정전과 설비 고장이 되풀이된 시기.'],
+          ['주소', 'ADDRESS', '국가 → 지방 → 도시 → 지구 → 도로명·번지 순. 예: 노디아 공화국, 웰런 지방, 에녹 제3지구, ○○가 17번지.\n일상에서는 ‘3지구’, ‘역전’, ‘부두 쪽’처럼 줄여 부른다.']
+        ])
+      ]
+    }
+  };
+}
+
 function normalize(s) {
   s = s && typeof s === 'object' && !Array.isArray(s) ? s : {};
   const obj = (o, k) => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = {}; return o[k]; };
@@ -86,8 +239,6 @@ function normalize(s) {
     x.chars = arr(x, 'chars').filter((c) => c && typeof c === 'object').map((c) => ({ name: typeof c.name === 'string' ? c.name : '', tp: typeof c.tp === 'string' ? c.tp : '', cd: typeof c.cd === 'string' ? c.cd : '' }));
   });
   const bgm = obj(s, 'bgm'); str(bgm, 'title', 'ACCORD Theme'); str(bgm, 'artist', 'made with Suno'); str(bgm, 'asset', ''); str(bgm, 'youtube', '');
-  const w = obj(s, 'world'); str(w, 'lead', ''); w.meta = arr(w, 'meta').filter((m) => typeof m === 'object'); objs(w, 'pins', 'pin');
-  objs(w, 'tabs', 'tab').forEach((t) => { str(t, 'label', '새 탭'); str(t, 'kind', 'text'); objs(t, 'items', 'i'); });
   const n = obj(s, 'notice'); strs(n, 'cats'); objs(n, 'posts', 'n');
   const bd = obj(s, 'board'); str(bd, 'url', ''); str(bd, 'key', ''); // Supabase project that keeps likes and bug reports
   objs(obj(s, 'talk'), 'posts', 't').forEach((p) => {
@@ -115,6 +266,29 @@ function normalize(s) {
       str(m, 't', '');
     });
   });
+  // v3: a series' world shows under the radio instead of on its own page, and 잡설정 memos move into 잡담
+  const wd = obj(s, 'worlds');
+  if (!(s.v >= 3)) {
+    const acc = (rd.items.find((x) => x.enter === '#world') || rd.items.find((x) => /^accord$/i.test(String(x.name).trim())) || { id: 'ch-accord' }).id;
+    if (s.world && typeof s.world === 'object' && !Array.isArray(s.world) && !wd[acc]) wd[acc] = Object.assign({}, s.world, { map: 'aus', motto: site.motto });
+    s.chars.forEach((c) => {
+      c.memos.forEach((m) => { s.talk.posts.push({ id: ('mm-' + c.id + '-' + m.id).slice(0, 40), title: m.t, date: '', tags: [c.code].filter((x) => x && x !== '?'), blocks: m.blocks }); });
+      c.memos = [];
+    });
+    delete s.world;
+    s.v = 3;
+  }
+  const wdef = worldDefaults();
+  Object.keys(wdef).forEach((k) => { if (!wd[k]) wd[k] = wdef[k]; });
+  Object.keys(wd).forEach((k) => {
+    const w = wd[k];
+    if (!w || typeof w !== 'object' || Array.isArray(w)) { delete wd[k]; return; }
+    str(w, 'map', ''); str(w, 'lead', ''); str(w, 'motto', '');
+    w.meta = arr(w, 'meta').filter((m) => m && typeof m === 'object').map((m) => ({ k: String(m.k == null ? '' : m.k), v: String(m.v == null ? '' : m.v) }));
+    objs(w, 'pins', 'pin');
+    objs(w, 'tabs', 'tab').forEach((t) => { str(t, 'label', '새 탭'); str(t, 'kind', 'text'); objs(t, 'items', 'i'); });
+  });
+  s.talk.posts.forEach((p) => { p.tags = arr(p, 'tags').map((x) => String(x).trim()).filter(Boolean); });
   return s;
 }
 
@@ -123,7 +297,7 @@ let SAVED = JSON.stringify(S);
 let SHA = '', READY = false, TOKEN = '';
 try { TOKEN = localStorage.getItem(TKEY) || sessionStorage.getItem(TKEY) || ''; } catch (e) { TOKEN = ''; }
 
-const U = { edit: false, owner: false, dirty: false, saving: false, radio: { f: 0, scanned: false, target: '' }, notice: { cat: '' }, bcut: { cat: '', sel: '' }, archive: { cat: '' }, memo: { cat: '', id: '' }, secret: { cat: '', id: '', open: {} }, world: { tab: '' } };
+const U = { edit: false, owner: false, dirty: false, saving: false, radio: { f: 0, scanned: false, target: '' }, notice: { cat: '' }, talk: { tag: '' }, bcut: { cat: '', sel: '' }, archive: { cat: '' }, secret: { cat: '', id: '', open: {} }, world: { tabs: {}, pin: '' } };
 const PAGES = {}, ACT = {}, IN = {}, CH = {}, STOP = [];
 
 const APP = document.getElementById('app') || document.body.appendChild(document.createElement('div'));
@@ -137,6 +311,8 @@ function route() {
   let h = '';
   try { h = decodeURIComponent((location.hash || '').slice(1)); } catch (e) { h = ''; }
   const m = /^([a-z]+)(?:-([A-Za-z0-9_-]+))?$/.exec(h);
+  if (m && m[1] === 'world') return { page: 'home', sub: 'world' }; // the old world page now lives under the radio
+  if (m && m[1] === 'memo') return { page: 'talk', sub: '' }; // 잡설정 moved into 잡담
   const page = m && PAGES[m[1]] && m[1] !== 'home' ? m[1] : 'home';
   return { page, sub: page === 'home' || !m ? '' : (m[2] || '') };
 }
@@ -163,7 +339,7 @@ window.addEventListener('hashchange', () => { if (!READY) return; render(); if (
 
 /* shared markup */
 const LOGO = '<svg width="18" height="18" viewBox="0 0 9 9" aria-hidden="true"><path d="M2 0h5v1h1v1h1v5h-1v1h-1v1h-5v-1h-1v-1h-1v-5h1v-1h1z" fill="#3a3f3a"></path><rect x="5" y="4" width="2" height="3" fill="#b8f566"></rect></svg>';
-const NAVS = [['world', '00', 'ACCORD'], ['notice', '01', '공지'], ['bcut', '02', 'B컷'], ['archive', '03', '짤뽑'], ['memo', '04', '잡설정'], ['secret', '05', '비설'], ['talk', '06', '잡담']];
+const NAVS = [['notice', '01', '공지'], ['bcut', '02', 'B컷'], ['archive', '03', '짤뽑'], ['secret', '04', '비설'], ['talk', '05', '잡담']];
 function nav(cur) {
   return '<header class="nav"><a class="logo" href="#" aria-label="메인으로">' + LOGO + '<b>' + esc(S.site.name) + '</b><span>' + esc(S.site.sub) + '</span></a>' +
     '<nav class="links" aria-label="주요 메뉴">' + NAVS.map(([k, n, l]) => '<a href="#' + k + '"' + (k === cur ? ' aria-current="page"' : '') + '><i>' + n + '</i>' + esc(T('nav.' + k, l)) + '</a>').join('') + '</nav></header>';
@@ -630,11 +806,12 @@ function rxLocked(q) {
   const solo = !series && chars.length === 1 && (!chars[0].name || chars[0].name === q.name);
   const dl = (s) => ' style="animation-delay:' + s + 's"';
   let enter = '';
-  if (series) {
-    const e = String(q.enter || '').trim();
-    if (/^#[a-z]+(-[A-Za-z0-9_-]+)?$/.test(e)) enter = '<a class="ent px tty" href="' + esc(e) + '"' + dl(1.1) + '>ENTER ' + esc(q.name) + ' →</a>';
-    else if (okUrl(e)) enter = '<a class="ent px tty" href="' + esc(okUrl(e)) + '" target="_blank" rel="noopener noreferrer"' + dl(1.1) + '>ENTER ' + esc(q.name) + ' ↗</a>';
-    else enter = '<span class="ent off px tty"' + dl(1.1) + '>ENTER ' + esc(q.name) + ' — 페이지 준비 중</span>';
+  if (series) { // the world itself shows under the radio; this only points down to it
+    const e = String(q.enter || '').trim(), out = okUrl(e);
+    if (worldHas(S.worlds[q.id]) || U.edit) enter = '<button type="button" class="ent px tty" data-act="toWorld"' + dl(1.1) + '>↓ ' + esc(q.name) + ' 세계관 보기</button>';
+    else if (/^#[a-z]+(-[A-Za-z0-9_-]+)?$/.test(e) && e !== '#world') enter = '<a class="ent px tty" href="' + esc(e) + '"' + dl(1.1) + '>ENTER ' + esc(q.name) + ' →</a>';
+    else if (!out) enter = '<span class="ent off px tty"' + dl(1.1) + '>' + esc(q.name) + ' 세계관 — 준비 중</span>';
+    if (out) enter += '<a class="ent px tty" href="' + esc(out) + '" target="_blank" rel="noopener noreferrer"' + dl(1.2) + '>' + esc(q.name) + ' 더 보기 ↗</a>';
   }
   return '<span class="mono tty r1">' + esc(series ? '[CH ' + md + '] ' + (q.head || q.name) : '[' + md + '] SHORT WAVE · 단편') + '</span>' +
     '<span class="tty r2"' + dl(0.2) + '>' + esc(q.name) + '</span>' +
@@ -670,7 +847,13 @@ function mountRadio() {
   st.scanned = true;
   const syncScan = () => { el.scan.setAttribute('aria-pressed', String(scan)); el.scan.textContent = 'SCAN ' + (scan ? 'ON' : 'OFF'); };
   const glideTo = (v) => { scan = false; first = false; endScan = false; hold = 0; gl = { a: f, b: v, k: 0, dur: REDUCE ? 0 : Math.min(1.1, 0.35 + Math.abs(v - f) / 700) }; syncScan(); };
-  if (st.target) { const q = items.find((x) => x.id === st.target); st.target = ''; if (q) glideTo(q.v); }
+  // the world under the radio follows the last channel locked on; short waves and static leave it as it is
+  let wid = '', wT = 0;
+  const showWorld = (q) => { if (q && q.kind === 'series' && q.id !== wid) { wid = q.id; paintWorld(q.id); } };
+  if (WID) showWorld(items.find((x) => x.id === WID)); // back on the page, or redrawn after an edit
+  if (st.target) { const q = items.find((x) => x.id === st.target); st.target = ''; if (q) { glideTo(q.v); showWorld(q); } }
+  let toW = !!st.toWorld; // came in through #world: scroll down once the needle has landed and the receiver is filled
+  st.toWorld = false;
   const wctx = el.wave.getContext('2d'), wim = wctx.createImageData(160, 34), sctx = el.scale.getContext('2d'), sim = sctx.createImageData(410, 16);
   const pen = (im, W, H) => { const d = im.data; return (x, y, c) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const o = (y * W + x) * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255; }; };
   const wset = pen(wim, 160, 34), sset = pen(sim, 410, 16);
@@ -718,7 +901,13 @@ function mountRadio() {
       f = gl.a + (gl.b - gl.a) * e;
       if (gl.k >= 1) { f = gl.b; gl = null; }
     } else if (scan) {
-      if (hold > 0) { hold -= dt; if (hold <= 0 && endScan) { endScan = false; first = false; scan = false; syncScan(); } }
+      wT += dt;
+      if (wT > 0.25) { // reading the world below: stop turning the dial under the reader
+        wT = 0;
+        const wb = $('rd-world');
+        if (window.scrollY > 40 && wb && wb.firstChild && wb.getBoundingClientRect().top < window.innerHeight * 0.55) { scan = false; first = false; endScan = false; hold = 0; syncScan(); }
+      }
+      if (!scan) { /* stopped above */ } else if (hold > 0) { hold -= dt; if (hold <= 0 && endScan) { endScan = false; first = false; scan = false; syncScan(); } }
       else {
         f += dt * 110;
         if (f > 1000) { f = 0; pf = -0.01; }
@@ -727,6 +916,8 @@ function mountRadio() {
     }
     pf = f; st.f = f;
     const fi = Math.round(f), g = radioSig(items, B, f);
+    if (!gl) showWorld(g.lockS || (wid ? null : g.st)); // checked every frame: a glide can end without the needle moving a whole step
+    if (toW && !gl) { toW = false; requestAnimationFrame(() => { const w = $('rd-world'); if (w) w.scrollIntoView({ block: 'start' }); }); }
     if (fi !== lastF || key === null) { lastF = fi; paint(g, fi); }
     // waveform window: static that clears into the channel's own wave
     const ac = hx(acc || '#9ba197'), wd = wim.data, tt = REDUCE ? 0 : t, nl = 1 - g.str;
@@ -769,7 +960,7 @@ function mountRadio() {
   syncScan();
   raf = requestAnimationFrame(frame);
   if (st.sats) { st.sats = false; requestAnimationFrame(() => { const s = $('sats'); if (s) s.scrollIntoView({ block: 'start' }); }); }
-  return () => { cancelAnimationFrame(raf); clearInterval(nzT); RADIO = null; st.f = f; };
+  return () => { cancelAnimationFrame(raf); clearInterval(nzT); RADIO = null; st.f = f; if (WSTOP) { WSTOP(); WSTOP = null; } };
 }
 ACT.seek = (t) => { if (RADIO) RADIO.seek(+t.dataset.d || 1); };
 ACT.scan = () => { if (RADIO) RADIO.toggle(); };
@@ -827,29 +1018,34 @@ PAGES.home = {
       '<div class="recv"><section class="rx" id="rd-rx" aria-label="수신 내용"><p class="lab px">' + tx('home.rd.rx', 'RECEIVED · 수신 내용') + '</p><div class="rxb" id="rd-rxb"></div></section>' +
       '<section class="swv" id="sats" aria-label="단편 봇"><p class="lab px">' + tx('home.rd.sw', 'SHORT WAVE · 단편 봇') + '</p><div class="swl">' +
       shorts.map((q) => '<button data-act="tuneTo" data-id="' + esc(q.id) + '" aria-current="false"><span class="px">' + mmdd(q.day) + '</span><span class="t">' + esc(q.name) + '</span><small class="mono">' + esc(rPlat(q)) + '</small></button>').join('') +
-      '</div></section></div></main>' + sr + '</div>';
+      '</div></section></div>' +
+      '<section class="wsec" id="rd-world" aria-label="세계관"></section></main>' + sr + '</div>';
   },
-  mount() { STOP.push(mountRadio()); }
+  mount(sub) {
+    if (sub === 'world') { const a = radioItems().find((q) => S.worlds[q.id] && S.worlds[q.id].map === 'aus'); if (a) { U.radio.target = a.id; U.radio.toWorld = true; } }
+    STOP.push(mountRadio());
+  }
 };
-// Pages that sit under the channels; the channels themselves come from the radio.
-const MENU = [['world', 'ACC', 'ACCORD 세계관', 'WORLD · 2201'], ['memo', 'ACC', 'ACCORD 잡설정', 'CHARACTER MEMO'], ['secret', 'ACC', 'ACCORD 비설 · 본명', 'CLASSIFIED'],
-  ['notice', 'BBS', '공지 · 오류 제보', 'NOTICE · REPORT'], ['talk', 'TALK', '잡담', 'TALK'], ['bcut', 'B-CUT', '에셋 B컷', 'ASSET B-CUT'], ['archive', 'ARC', '짤뽑 아카이빙', 'ARCHIVE']];
+// The menu holds the pages; the worlds are reached by turning the radio.
+const MENU = [['secret', 'ACC', 'ACCORD 비설 · 본명', 'CLASSIFIED'], ['notice', 'BBS', '공지 · 오류 제보', 'NOTICE · REPORT'], ['talk', 'TALK', '잡담', 'TALK'], ['bcut', 'B-CUT', '에셋 B컷', 'ASSET B-CUT'], ['archive', 'ARC', '짤뽑 아카이빙', 'ARCHIVE']];
 ACT.menu = () => {
-  const items = radioItems(), series = items.filter((q) => q.kind === 'series');
-  const sec = (k, l) => '<p class="dsec px">' + esc(T(k, l)) + '</p>';
+  const items = radioItems(), shorts = items.some((q) => q.kind !== 'series');
   const d = layer('menu', '<button class="scrim" data-act="menuClose" aria-label="메뉴 닫기" tabindex="-1"></button><nav class="drawer" role="dialog" aria-modal="true" aria-label="전체 메뉴"><div class="dh"><span class="px">MENU / 메뉴</span><button class="btn sm" data-act="menuClose" aria-label="메뉴 닫기">✕</button></div>' +
-    (series.length ? sec('menu.sec1', 'CHANNELS · 첫 공개일') + series.map((q) => '<button class="mi" data-act="tuneTo" data-id="' + esc(q.id) + '"><span class="px">' + mmdd(q.day) + '</span><span><b>' + esc(q.name) + '</b><small>' + esc(q.rep ? '첫 공개 · ' + q.rep : fullDate(q.day)) + '</small></span><span aria-hidden="true">→</span></button>').join('') : '') +
-    (items.length > series.length ? '<button class="mi" data-act="toSats"><span class="px">S.W.</span><span><b>' + esc(T('menu.sw', '단편 봇 모음')) + '</b><small>SHORT WAVE</small></span><span aria-hidden="true">↓</span></button>' : '') +
-    sec('menu.sec2', 'PAGES · 페이지') +
     MENU.map(([k, n, l, s]) => '<a class="mi" href="#' + k + '"><span class="px">' + n + '</span><span><b>' + esc(T('menu.' + k, l)) + '</b><small>' + esc(T('menu.' + k + '.s', s)) + '</small></span><span aria-hidden="true">→</span></a>').join('') +
+    (shorts ? '<button class="mi" data-act="toSats"><span class="px">S.W.</span><span><b>' + esc(T('menu.sw', '단편 봇 모음')) + '</b><small>SHORT WAVE</small></span><span aria-hidden="true">↓</span></button>' : '') +
     '<p class="tail">' + esc(T('menu.tail', 'EVERY CHANNEL IS A FIRST DAY. STAY TUNED.')) + (U.owner ? '<br>' + admLink() : '') + '</p></nav>', 'menuClose');
   const dr = d.querySelector('.drawer');
   requestAnimationFrame(() => requestAnimationFrame(() => { dr.classList.add('on'); const f = dr.querySelector('.mi'); if (f) f.focus(); }));
 };
 ACT.menuClose = () => { closeLayer('menu'); const b = APP.querySelector('.menu-tab'); if (b) b.focus(); };
 
-/* world */
+/* world: each series channel's world shows under the radio */
 const KINDS = [['text', '글 (제목 + 본문)'], ['timeline', '연표'], ['cards', '카드'], ['glossary', '용어 사전']];
+let WID = '', WSTOP = null; // the channel whose world is on screen, and the stop of its map animation
+const blankWorld = () => ({ map: '', lead: '', motto: '', meta: [], pins: [], tabs: [] });
+const WLD = () => S.worlds[WID] || blankWorld();
+const worldOf = (id) => S.worlds[id] || (S.worlds[id] = blankWorld()); // for edits: a series with no world yet gets one
+const worldHas = (w) => !!(w && (w.lead || w.motto || w.meta.length || w.tabs.length));
 function tabBody(t) {
   if (!t) return emptyBox('EMPTY', '아직 탭이 없어요.') + (U.edit ? '<div class="addbar"><p>탭을 먼저 만들어 주세요.</p><button class="btn sm pri" data-act="add" data-k="wtab">+ 탭 추가</button></div>' : '');
   const it = t.items, ed = (x) => edBtns('witem', t.id + '~' + x.id, true);
@@ -864,31 +1060,48 @@ function pinInfo(p) {
   if (!p) return tx('world.pinph', '지도의 점이나 아래 이름을 누르면 설명이 나와요.', 'span', 'ph');
   return '<b style="color:' + col(p.color, '#b8f566') + '">' + esc(p.name) + '</b><small>' + esc(p.sub) + '</small><span>' + esc(p.desc) + '</span>';
 }
-PAGES.world = {
-  render() {
-    const W = S.world, tabs = W.tabs, cur = tabs.find((t) => t.id === U.world.tab) || tabs[0], pin = W.pins.find((p) => p.id === U.world.pin);
-    const map = '<section class="aus" aria-label="어코드 지도"><div class="top"><span><b>' + tx('world.map1', 'FORMER AUSTRALIA') + '</b> · ' + tx('world.map2', 'ACCORD TERRITORY') + '</span>' + tx('world.map3', 'GRID 5° · SCAN 2201') + '</div>' +
-      '<div class="mapbox"><canvas class="pix" id="aus" width="' + AM.W + '" height="' + AM.H + '" role="img" aria-label="구 오스트레일리아 도트 지도. 잿빛 대지 위에 동부 급수망만 초록빛이고, 내륙 아래로 대찬정분지가 푸르게 깔려 있다. 바다는 죽어서 탁하다."></canvas>' +
-      W.pins.map((p) => { const [x, y] = ausPos(+p.lon || 0, +p.lat || 0); return '<button class="pin" data-act="pin" data-id="' + esc(p.id) + '" data-d="' + esc(/^[lrtb]$/.test(p.dir) ? p.dir : 'r') + '" style="left:' + x + '%;top:' + y + '%;--c:' + col(p.color, '#b8f566') + '" aria-label="' + esc(p.name + ' ' + (p.sub || '')) + '"><i></i><span aria-hidden="true">' + esc(p.name) + '</span></button>'; }).join('') + '</div>' +
-      '<div class="pinfo" id="pinfo" aria-live="polite">' + pinInfo(pin) + '</div>' +
-      '<div class="pchips">' + W.pins.map((p) => '<button class="chip" data-act="pin" data-id="' + esc(p.id) + '" aria-pressed="' + (pin === p) + '">' + esc(p.name) + '</button>').join('') + '</div>' +
-      '<div class="legend"><span><i style="background:#55544c"></i>' + tx('world.lg1', '잿빛 대지') + '</span><span><i style="background:#456a31;box-shadow:inset 0 0 0 2px #b8f566"></i>' + tx('world.lg2', '어코드 급수망') + '</span><span><i style="background:#3f7fa3"></i>' + tx('world.lg3', '대찬정분지 · Blue Below') + '</span><span><i style="background:#111c19;box-shadow:inset 0 0 0 1px #3a3f3a"></i>' + tx('world.lg4', '죽은 바다') + '</span></div>' +
-      (U.edit ? '<div class="addbar" style="margin:0;border-width:1px 0 0"><p>핀은 경도·위도로 자리를 잡아요.</p><button class="btn sm" data-act="pins">지도 핀 편집</button></div>' : '') + '</section>';
-    const tabsH = '<div class="tabs" role="tablist" aria-label="세계관 분류">' + tabs.map((t) => '<button role="tab" id="tab-' + esc(t.id) + '" aria-controls="tp" aria-selected="' + (t === cur) + '" tabindex="' + (t === cur ? 0 : -1) + '" data-act="wtab" data-id="' + esc(t.id) + '">' + esc(t.label) + '</button>').join('') + (U.edit ? '<button data-act="add" data-k="wtab" style="color:var(--lime)">+ 탭</button>' : '') + '</div>';
-    return nav('world') + '<main class="wrap">' +
-      head({ k: 'world', mk: false, eb: '00 · WORLD · YEAR 2201', en: 'ACCORD', ko: '세계관', meta: W.meta.map((m) => [m.k, m.v]), extra: '<p class="lead">' + esc(W.lead) + '</p><p class="motto">“' + esc(S.site.motto) + '”</p>' + (U.edit ? '<div class="ed" style="margin-top:14px"><button class="btn sm" data-act="worldHead">소개 글·오른쪽 정보 수정</button></div>' : '') }) +
-      map + tabsH + '<section class="tp" id="tp" role="tabpanel"' + (cur ? ' aria-labelledby="tab-' + esc(cur.id) + '"' : '') + '>' + tabBody(cur) + '</section>' +
-      foot(['memo', '이 세계의 사람들 — 잡설정']) + '</main>';
-  },
-  mount() { STOP.push(mountAus(document.getElementById('aus'))); }
-};
-ACT.wtab = (t) => { U.world.tab = t.dataset.id; render(true); };
+function ausMap(W) { // ACCORD's pixel map of the former Australian continent
+  const pin = W.pins.find((p) => p.id === U.world.pin);
+  return '<section class="aus" aria-label="어코드 지도"><div class="top"><span><b>' + tx('world.map1', 'FORMER AUSTRALIA') + '</b> · ' + tx('world.map2', 'ACCORD TERRITORY') + '</span>' + tx('world.map3', 'GRID 5° · SCAN 2201') + '</div>' +
+    '<div class="mapbox"><canvas class="pix" id="aus" width="' + AM.W + '" height="' + AM.H + '" role="img" aria-label="구 오스트레일리아 도트 지도. 잿빛 대지 위에 동부 급수망만 초록빛이고, 내륙 아래로 대찬정분지가 푸르게 깔려 있다. 바다는 죽어서 탁하다."></canvas>' +
+    W.pins.map((p) => { const [x, y] = ausPos(+p.lon || 0, +p.lat || 0); return '<button class="pin" data-act="pin" data-id="' + esc(p.id) + '" data-d="' + esc(/^[lrtb]$/.test(p.dir) ? p.dir : 'r') + '" style="left:' + x + '%;top:' + y + '%;--c:' + col(p.color, '#b8f566') + '" aria-label="' + esc(p.name + ' ' + (p.sub || '')) + '"><i></i><span aria-hidden="true">' + esc(p.name) + '</span></button>'; }).join('') + '</div>' +
+    '<div class="pinfo" id="pinfo" aria-live="polite">' + pinInfo(pin) + '</div>' +
+    '<div class="pchips">' + W.pins.map((p) => '<button class="chip" data-act="pin" data-id="' + esc(p.id) + '" aria-pressed="' + (pin === p) + '">' + esc(p.name) + '</button>').join('') + '</div>' +
+    '<div class="legend"><span><i style="background:#55544c"></i>' + tx('world.lg1', '잿빛 대지') + '</span><span><i style="background:#456a31;box-shadow:inset 0 0 0 2px #b8f566"></i>' + tx('world.lg2', '어코드 급수망') + '</span><span><i style="background:#3f7fa3"></i>' + tx('world.lg3', '대찬정분지 · Blue Below') + '</span><span><i style="background:#111c19;box-shadow:inset 0 0 0 1px #3a3f3a"></i>' + tx('world.lg4', '죽은 바다') + '</span></div>' +
+    (U.edit ? '<div class="addbar" style="margin:0;border-width:1px 0 0"><p>핀은 경도·위도로 자리를 잡아요.</p><button class="btn sm" data-act="pins">지도 핀 편집</button></div>' : '') + '</section>';
+}
+function worldHtml(ch) {
+  const W = S.worlds[ch.id];
+  if (!worldHas(W) && !(W && W.map) && !U.edit) return '';
+  const w = W || blankWorld(), tabs = w.tabs, cur = tabs.find((t) => t.id === U.world.tabs[ch.id]) || tabs[0];
+  const meta = w.meta.length ? '<dl class="meta">' + w.meta.map((m) => '<dt>' + esc(m.k) + '</dt><dd>' + esc(m.v) + '</dd>').join('') + '</dl>' : '';
+  const head = '<header class="ph wph"><div><p class="eyebrow">WORLD · CH ' + mmdd(ch.day) + (ch.head ? ' · ' + esc(ch.head) : '') + '</p><h2 class="wt"><span class="px">' + esc(ch.name) + '</span><span class="ko">세계관</span></h2>' +
+    (w.lead ? '<p class="lead">' + esc(w.lead) + '</p>' : '') + (w.motto ? '<p class="motto">“' + esc(w.motto) + '”</p>' : '') +
+    (U.edit ? '<div class="ed" style="margin-top:14px"><button class="btn sm" data-act="worldHead">소개 글·오른쪽 정보 수정</button></div>' : '') + '</div>' + meta + '</header>';
+  const tabsH = '<div class="tabs" role="tablist" aria-label="세계관 분류">' + tabs.map((t) => '<button role="tab" id="tab-' + esc(t.id) + '" aria-controls="tp" aria-selected="' + (t === cur) + '" tabindex="' + (t === cur ? 0 : -1) + '" data-act="wtab" data-id="' + esc(t.id) + '">' + esc(t.label) + '</button>').join('') + (U.edit ? '<button data-act="add" data-k="wtab" style="color:var(--lime)">+ 탭</button>' : '') + '</div>';
+  return head + (w.map === 'aus' ? ausMap(w) : '') + (tabs.length || U.edit ? tabsH + '<section class="tp" id="tp" role="tabpanel"' + (cur ? ' aria-labelledby="tab-' + esc(cur.id) + '"' : '') + '>' + tabBody(cur) + '</section>' : '');
+}
+// Draws the world of channel id under the radio (the same one again when id is left out).
+function paintWorld(id) {
+  const box = document.getElementById('rd-world');
+  if (!box) return;
+  if (id != null) WID = id;
+  if (WSTOP) { WSTOP(); WSTOP = null; }
+  const ch = radioItems().find((q) => q.id === WID);
+  box.innerHTML = ch ? worldHtml(ch) : '';
+  if (ch) box.style.setProperty('--lime', ch.acc); else box.style.removeProperty('--lime');
+  const cv = document.getElementById('aus');
+  if (cv) WSTOP = mountAus(cv);
+}
+ACT.wtab = (t) => { U.world.tabs[WID] = t.dataset.id; paintWorld(); const f = document.getElementById('tab-' + t.dataset.id); if (f) f.focus(); };
 ACT.pin = (t) => {
+  const W = WLD();
   U.world.pin = U.world.pin === t.dataset.id && t.classList.contains('chip') ? '' : t.dataset.id;
-  const p = S.world.pins.find((x) => x.id === U.world.pin), box = document.getElementById('pinfo');
+  const p = W.pins.find((x) => x.id === U.world.pin), box = document.getElementById('pinfo');
   if (box) box.innerHTML = pinInfo(p);
   APP.querySelectorAll('.pchips .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === U.world.pin)));
 };
+ACT.toWorld = () => { const w = document.getElementById('rd-world'); if (w) w.scrollIntoView({ block: 'start', behavior: REDUCE ? 'auto' : 'smooth' }); };
 
 /* notice */
 const sortedPosts = () => S.notice.posts.map((p, i) => [p, i]).sort((a, b) => String(b[0].date || '').localeCompare(String(a[0].date || '')) || a[1] - b[1]).map((x) => x[0]);
@@ -951,6 +1164,15 @@ PAGES.notice = {
 const sortedTalk = () => S.talk.posts.map((p, i) => [p, i]).sort((a, b) => String(b[0].date || '').localeCompare(String(a[0].date || '')) || a[1] - b[1]).map((x) => x[0]);
 const talkText = (p) => (p.blocks.find((b) => b.text.trim()) || { text: '' }).text;
 const talkImg = (p) => (p.blocks.find((b) => b.img) || {}).img;
+// [tag, count] for every tag on a post, most used first
+const talkTags = () => { const n = new Map(); S.talk.posts.forEach((p) => p.tags.forEach((t) => n.set(t, (n.get(t) || 0) + 1))); return Array.from(n.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko')); };
+function tagPool() { // suggestions in the 잡담 form: tags already used, then every character on a series channel
+  const out = talkTags().map((x) => x[0]);
+  radioItems().forEach((q) => { if (q.kind === 'series') q.chars.forEach((c) => { const v = String(c.name || '').trim(); if (v && out.indexOf(v) < 0) out.push(v); }); });
+  return out;
+}
+const tagLine = (p) => (p.tags.length ? '<span class="ttags">' + p.tags.map((t) => '#' + esc(t)).join(' ') + '</span>' : '');
+ACT.ttag = (t) => { U.talk.tag = t.dataset.v || ''; if (CUR.page === 'talk' && !CUR.sub) render(true); else go('talk'); };
 PAGES.talk = {
   mount(sub) { loadLikes(sub ? [sub] : S.talk.posts.map((p) => p.id)); },
   render(sub) {
@@ -958,17 +1180,20 @@ PAGES.talk = {
     if (p) {
       const i = posts.indexOf(p), newer = posts[i - 1], older = posts[i + 1];
       const body = p.blocks.map((b) => (b.img ? '<figure class="tfig"><button data-act="lbx" data-img="' + esc(b.img) + '" data-cap="' + esc(p.title) + '" aria-label="사진 크게 보기"><img src="' + esc(BLOB(b.img)) + '" alt="" loading="lazy"></button></figure>' : '') + (b.text.trim() ? paras(b.text) : '')).join('');
-      return nav('talk') + '<main class="wrap"><article class="post tpost" style="padding-top:32px"><a class="btn sm" href="#talk">← 목록</a><p class="eyebrow" style="margin-top:24px">' + esc(p.date) + '</p><h1>' + esc(p.title || '제목 없음') + '</h1>' + edBtns('talk', p.id) + body +
+      return nav('talk') + '<main class="wrap"><article class="post tpost" style="padding-top:32px"><a class="btn sm" href="#talk">← 목록</a><p class="eyebrow" style="margin-top:24px">' + esc(p.date) + '</p><h1>' + esc(p.title || '제목 없음') + '</h1>' +
+        (p.tags.length ? '<div class="tagbar tgo" role="group" aria-label="이 글의 태그">' + p.tags.map((t) => '<button class="chip" data-act="ttag" data-v="' + esc(t) + '">#' + esc(t) + ' 글 모아 보기</button>').join('') + '</div>' : '') + edBtns('talk', p.id) + body +
         '<div class="tlike">' + likeBtn(p.id, true) + '</div><nav class="pn" aria-label="다른 잡담">' + (older ? '<a href="#talk-' + esc(older.id) + '">← ' + esc(older.title) + '</a>' : '<span></span>') + (newer ? '<a href="#talk-' + esc(newer.id) + '">' + esc(newer.title) + ' →</a>' : '') + '</nav></article></main>';
     }
-    const cards = posts.map((x) => {
+    const tags = talkTags(), cur = tags.some((x) => x[0] === U.talk.tag) ? U.talk.tag : '', list = cur ? posts.filter((x) => x.tags.indexOf(cur) >= 0) : posts;
+    const bar = tags.length ? '<div class="tagbar" role="group" aria-label="태그로 모아 보기"><button class="chip" data-act="ttag" data-v="" aria-pressed="' + !cur + '">전체<small>' + posts.length + '</small></button>' + tags.map(([t, n]) => '<button class="chip" data-act="ttag" data-v="' + esc(t) + '" aria-pressed="' + (cur === t) + '">#' + esc(t) + '<small>' + n + '</small></button>').join('') + '</div>' : '';
+    const cards = list.map((x) => {
       const im = talkImg(x), sn = talkText(x);
-      return '<article class="tcard"><a href="#talk-' + esc(x.id) + '">' + (im ? '<div class="im"><img src="' + esc(BLOB(im)) + '" alt="" loading="lazy"></div>' : '') + '<div class="tb2"><span class="dt">' + esc(x.date) + '</span><b class="tt">' + esc(x.title || '제목 없음') + '</b>' + (sn ? '<span class="sn">' + esc(sn.slice(0, 160)) + '</span>' : '') + '</div></a>' +
+      return '<article class="tcard"><a href="#talk-' + esc(x.id) + '">' + (im ? '<div class="im"><img src="' + esc(BLOB(im)) + '" alt="" loading="lazy"></div>' : '') + '<div class="tb2"><span class="dt">' + esc(x.date) + '</span><b class="tt">' + esc(x.title || '제목 없음') + '</b>' + (sn ? '<span class="sn">' + esc(sn.slice(0, 160)) + '</span>' : '') + tagLine(x) + '</div></a>' +
         '<div class="tfoot">' + likeBtn(x.id) + edBtns('talk', x.id) + '</div></article>';
     }).join('');
-    return nav('talk') + '<main class="wrap">' + head({ k: 'talk', eb: '06 · TALK', en: 'TALK', ko: '잡담', desc: '작업하다 생긴 잡담이랑 근황을 적어 둬요. 마음에 들면 ♥를 눌러 주세요.', meta: [['POSTS', String(posts.length)]] }) +
-      addBar('날짜가 최신인 글이 위로 올라가요. 글과 사진을 순서대로 넣을 수 있어요.' + (boardOn() ? '' : ' 좋아요 버튼은 “사이트 설정” 창에서 Supabase를 연결하면 보여요.'), '<button class="btn sm pri" data-act="add" data-k="talk">+ 새 잡담</button>') +
-      (cards ? '<div class="tcards">' + cards + '</div>' : emptyBox('NO POST', '아직 잡담이 없어요.', 'talk.empty')) + foot(['notice', '업데이트 공지']) + '</main>';
+    return nav('talk') + '<main class="wrap">' + head({ k: 'talk', eb: '05 · TALK', en: 'TALK', ko: '잡담', desc: '작업하다 생긴 잡담이랑 근황을 적어 둬요. 마음에 들면 ♥를 눌러 주세요.', meta: [['POSTS', String(posts.length)], ['TAGS', String(tags.length)]] }) +
+      addBar('날짜가 최신인 글이 위로 올라가요. 글과 사진을 순서대로 넣을 수 있어요. 태그를 달면 태그별로 모아 볼 수 있어요.' + (boardOn() ? '' : ' 좋아요 버튼은 “사이트 설정” 창에서 Supabase를 연결하면 보여요.'), '<button class="btn sm pri" data-act="add" data-k="talk">+ 새 잡담</button>') +
+      bar + (cards ? '<div class="tcards">' + cards + '</div>' : emptyBox('NO POST', '아직 잡담이 없어요.', 'talk.empty')) + foot(['notice', '업데이트 공지']) + '</main>';
   }
 };
 
@@ -1056,72 +1281,22 @@ PAGES.archive = {
     return nav('archive') + '<main class="wrap">' + head({ k: 'archive', eb: '03 · ARCHIVE', en: 'ARCHIVE', ko: '짤뽑 아카이빙', desc: '봇에서 뽑은 장면을 권(VOL)마다 묶어 둬요.', meta: [['VOLUMES', String(vols.length)], ['SHOTS', String(total)]] }) +
       '<div style="margin-top:24px">' + catChips('archive', A.cats, vols, U.archive.cat) + '</div>' +
       addBar('VOL을 만든 다음, 안에 들어가서 짤을 여러 장 한 번에 올릴 수 있어요.', '<button class="btn sm pri" data-act="add" data-k="vol">+ 새 VOL</button>') +
-      (cards ? '<div class="vols">' + cards + '</div>' : emptyBox('NO VOLUME', '아직 묶은 짤이 없어요.', 'archive.empty')) + foot(['memo', '잡설정']) + '</main>';
+      (cards ? '<div class="vols">' + cards + '</div>' : emptyBox('NO VOLUME', '아직 묶은 짤이 없어요.', 'archive.empty')) + foot(['secret', '비설 · 본명']) + '</main>';
   }
 };
 
-/* memo: a wide illustration with the character file and one-line memo notes on top */
-const memoList = () => (U.memo.cat ? S.chars.filter((c) => c.cat === U.memo.cat) : S.chars);
-const ROT = [-2, 1.5, -1, 2, -1.5, 1, -2.5, 2.5];
-function memoStage(ch, list) {
-  if (!ch) return emptyBox('NO FILE', '이 소속에는 아직 캐릭터가 없어요.', 'memo.empty');
-  const i = list.indexOf(ch), c = charColor(ch), ms = ch.memos;
-  const notes = ms.map((m, j) => '<li style="--r:' + ROT[j % ROT.length] + 'deg"><button class="mnote" data-act="memoOpen" data-id="' + esc(ch.id) + '" data-v="' + j + '"><span class="tab">MEMO_' + pad2(j + 1) + '</span><span class="ln"><b>' + (j + 1) + '.</b> ' + esc(m.t || '(제목 없음)') + '</span></button>' + (U.edit ? edBtns('memo', ch.id + '~' + m.id, true) : '') + '</li>').join('');
-  return '<section class="stage" style="--c:' + c + '" aria-roledescription="carousel" aria-label="캐릭터 메모 파일">' +
-    '<div class="art">' + (ch.img ? '<img src="' + esc(BLOB(ch.img)) + '" alt="' + esc(ch.code) + ' 일러스트">' : '<div class="noart"><b>' + esc(ch.code) + '</b><span>' + (U.edit ? '캐릭터 “수정”에서 가로 일러를 올려 주세요' : 'NO IMAGE') + '</span></div>') + '</div>' +
-    '<div class="shade" aria-hidden="true"></div><div class="band" aria-hidden="true">' + esc(((ch.cat || 'UNKNOWN') + ' // ' + ch.code + ' // ').repeat(4)) + '</div>' +
-    '<div class="info"><span class="fac">' + esc(ch.cat || '미분류') + ' · FILE ' + pad3(S.chars.indexOf(ch) + 1) + '</span><h2 class="cn">' + esc(ch.code) + '</h2>' + (ch.name ? '<span class="ko">' + esc(ch.name) + '</span>' : '') + (ch.role ? '<span class="role">' + esc(ch.role) + '</span>' : '') +
-    (ch.chips.length ? '<div class="chips">' + ch.chips.map((x) => '<span>' + esc(x) + '</span>').join('') + '</div>' : '') + (ch.quote ? '<p class="q">' + esc(ch.quote) + '</p>' : '') + edBtns('char', ch.id, true) + '</div>' +
-    '<div class="notes">' + tx('memo.nh', 'MEMO FILES', 'p', 'nh') + (notes ? '<ol>' + notes + '</ol>' : tx('memo.none', '아직 메모가 없어요', 'p', 'none')) + (ms.length ? tx('memo.hint', '메모를 누르면 크게 열려요', 'p', 'hint') : '') + (U.edit ? '<button class="btn sm pri" data-act="add" data-k="memo" data-id="' + esc(ch.id) + '">+ 메모</button>' : '') + '</div>' +
-    '<button class="arw l" data-act="mstep" data-d="-1" aria-label="이전 캐릭터">&lt;</button><button class="arw r" data-act="mstep" data-d="1" aria-label="다음 캐릭터">&gt;</button><span class="cnt2">' + pad2(i + 1) + ' / ' + pad2(list.length) + '</span></section>';
-}
-PAGES.memo = {
-  render(sub) {
-    if (sub && S.chars.some((c) => c.id === sub)) U.memo.id = sub;
-    const list = memoList(), ch = list.find((c) => c.id === U.memo.id) || list[0];
-    if (ch && ch.id !== sub) { U.memo.id = ch.id; replaceHash('memo-' + ch.id); }
-    const strip = '<div class="strip" role="group" aria-label="캐릭터 고르기">' + list.map((c) => '<button data-act="msel" data-id="' + esc(c.id) + '" aria-current="' + (c === ch) + '" style="--c:' + charColor(c) + '">' + esc(c.code) + '</button>').join('') + '</div>';
-    return nav('memo') + '<main class="wrap">' + head({ k: 'memo', eb: '04 · CHARACTER MEMO', en: 'MEMO', ko: '잡설정', desc: '캐릭터를 옆으로 넘기면서 메모를 하나씩 열어 봐요. 키보드 ← → 로도 넘어가요.', meta: [['FILES', String(S.chars.length)], ['FACTIONS', String(S.charCats.length)]] }) +
-      '<div style="margin-top:24px">' + catChips('memo', S.charCats, S.chars, U.memo.cat) + '</div>' + strip + memoStage(ch, list) +
-      addBar('캐릭터의 이름·소개·일러는 “수정”에서, 메모는 오른쪽 “+ 메모”에서 써요.', '<button class="btn sm pri" data-act="add" data-k="char">+ 캐릭터</button>') + foot(['secret', '비설 · 본명']) + '</main>';
-  }
-};
-function setMemo(id) { U.memo.id = id; replaceHash('memo-' + id); render(true); }
-ACT.msel = (t) => setMemo(t.dataset.id);
-ACT.mstep = (t) => { const list = memoList(); if (!list.length) return; let i = list.findIndex((c) => c.id === U.memo.id); if (i < 0) i = 0; setMemo(list[(i + +t.dataset.d + list.length) % list.length].id); };
-// The memo opens like a small browser window: title, then text and pictures in order, like a blog post.
-function openMemo(id, j) {
-  const ch = S.chars.find((c) => c.id === id), m = ch && ch.memos[j];
-  if (!m) return;
-  const n = ch.memos.length;
-  const body = m.blocks.map((b) => (b.img ? '<figure><button data-act="lbx" data-img="' + esc(b.img) + '" data-cap="' + esc(m.t) + '" aria-label="사진 크게 보기"><img src="' + esc(BLOB(b.img)) + '" alt="" loading="lazy"></button></figure>' : '') + (b.text.trim() ? paras(b.text) : '')).join('');
-  const d = layer('np', '<div class="np" data-act="npBg" role="dialog" aria-modal="true" aria-label="' + esc(ch.code + ' · ' + (m.t || '메모')) + '"><div class="win" style="--c:' + charColor(ch) + '">' +
-    '<div class="wt"><span class="wd" aria-hidden="true"><i></i><i></i><i></i></span><span class="wn">' + esc(ch.code) + ' — MEMO_' + pad2(j + 1) + '</span><button data-act="npClose" aria-label="닫기">✕</button></div>' +
-    '<div class="wa" aria-hidden="true"><span>◀ ▶ ↻</span><span class="url">accord://memo/' + esc(ch.id) + '/' + pad2(j + 1) + '</span></div>' +
-    '<div class="wb"><article class="mpost"><p class="mk">' + esc(ch.code) + (ch.name ? ' · ' + esc(ch.name) : '') + ' · MEMO ' + pad2(j + 1) + ' / ' + pad2(n) + '</p><h2>' + esc(m.t || '(제목 없음)') + '</h2>' + (body || '<p class="mnone">아직 내용이 없어요.</p>') + '</article></div>' +
-    '<div class="wf"><button data-act="npGo" data-id="' + esc(id) + '" data-v="' + (j - 1) + '"' + (j > 0 ? '' : ' disabled') + '>← 이전 메모</button>' + (U.edit ? '<button data-act="edit" data-k="memo" data-id="' + esc(ch.id + '~' + m.id) + '">이 메모 수정</button>' : '<span class="wpg">' + pad2(j + 1) + ' / ' + pad2(n) + '</span>') + '<button data-act="npGo" data-id="' + esc(id) + '" data-v="' + (j + 1) + '"' + (j < n - 1 ? '' : ' disabled') + '>다음 메모 →</button></div>' +
-    '</div></div>', 'npClose');
-  d.dataset.id = id; d.dataset.v = j;
-  const b = d.querySelector('.wt button'); if (b) b.focus();
-}
-ACT.memoOpen = (t) => openMemo(t.dataset.id, +t.dataset.v);
-ACT.npGo = (t) => openMemo(t.dataset.id, +t.dataset.v);
-ACT.npBg = (t, e) => { if (e.target === t) ACT.npClose(); };
-ACT.npClose = () => { const d = LAYER.querySelector('[data-layer="np"]'); closeLayer('np'); const b = d && VIEW.querySelector('.mnote[data-v="' + d.dataset.v + '"]'); if (b && b.offsetParent) b.focus(); };
 KEYS.push((e) => {
   if (e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return false;
   const a = document.activeElement, dd = e.key === 'ArrowLeft' ? -1 : 1;
   if (a && a.getAttribute && a.getAttribute('role') === 'tab') {
     const tabs = Array.from(APP.querySelectorAll('[role=tab]')), i = tabs.indexOf(a), n = tabs[(i + dd + tabs.length) % tabs.length];
-    if (n) { e.preventDefault(); U.world.tab = n.dataset.id; render(true); const f = document.getElementById('tab-' + n.dataset.id); if (f) f.focus(); }
+    if (n) { e.preventDefault(); ACT.wtab(n); }
     return true;
   }
   if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return false;
   const top = LAYER.lastElementChild;
   if (top && top.dataset.layer === 'gal') { e.preventDefault(); galStep(dd); return true; }
-  if (top && top.dataset.layer === 'np') { const ch = S.chars.find((c) => c.id === top.dataset.id), j = +top.dataset.v + dd; if (ch && ch.memos[j]) { e.preventDefault(); openMemo(ch.id, j); } return true; }
-  if (top || CUR.page !== 'memo') return false;
-  e.preventDefault(); ACT.mstep({ dataset: { d: String(dd) } }); return true;
+  return false;
 });
 
 /* secret */
@@ -1147,9 +1322,9 @@ PAGES.secret = {
     if (ch && ch.id !== sub) { U.secret.id = ch.id; replaceHash('secret-' + ch.id); }
     const files = list.map((c) => { const o = !!U.secret.open[c.id]; return '<button class="fi" data-act="sfile" data-id="' + esc(c.id) + '" aria-pressed="' + (c === ch) + '"><small>FILE_' + pad3(S.chars.indexOf(c) + 1) + ' · ' + esc(c.cat || '미분류') + '</small><span class="st' + (o ? ' o' : '') + '">' + (o ? 'OPEN' : 'LOCKED') + '</span><b>' + esc(c.code) + '</b></button>'; }).join('');
     return nav('secret') + '<div class="spoil">' + tx('secret.spoil', 'SPOILER · 본명과 비설이 있어요', 'p') + '</div><main class="wrap">' +
-      head({ k: 'secret', eb: '05 · CLASSIFIED', en: 'SECRET', ko: '비설 · 본명', desc: '파일을 고른 다음 직접 열어야 내용이 보여요. 캐릭터마다 따로 열려요.', meta: [['FILES', String(S.chars.length)], ['OPEN', pad2(nOpen)]] }) +
+      head({ k: 'secret', eb: '04 · CLASSIFIED', en: 'SECRET', ko: '비설 · 본명', desc: '파일을 고른 다음 직접 열어야 내용이 보여요. 캐릭터마다 따로 열려요.', meta: [['FILES', String(S.chars.length)], ['OPEN', pad2(nOpen)]] }) +
       '<div style="margin-top:24px">' + catChips('secret', S.charCats, S.chars, U.secret.cat) + '</div>' +
-      '<div class="sb"><div class="fl" role="group" aria-label="파일 목록">' + files + '</div>' + dossier(ch) + '</div>' + foot(['world', '세계관']) + '</main>';
+      '<div class="sb"><div class="fl" role="group" aria-label="파일 목록">' + files + '</div>' + dossier(ch) + '</div>' + addBar('캐릭터의 이름·소속·사진·본명·비설은 “수정”에서 고쳐요.', '<button class="btn sm pri" data-act="add" data-k="char">+ 캐릭터</button>') + foot(['talk', '잡담']) + '</main>';
   }
 };
 ACT.sfile = (t) => { U.secret.id = t.dataset.id; replaceHash('secret-' + t.dataset.id); render(true); if (window.innerWidth < 900) { const d = VIEW.querySelector('.dos'); if (d) d.scrollIntoView({ block: 'start', behavior: REDUCE ? 'auto' : 'smooth' }); } };
@@ -1551,16 +1726,16 @@ const IMG_ACCEPT = 'image/png,image/jpeg,image/gif,image/webp';
 // Menu wording that sits inside links and buttons, so it is edited in the 사이트 설정 form instead of in place.
 const WORDS = [['', '위쪽 메뉴 이름']].concat(NAVS.map(([k, , l]) => ['nav.' + k, l, l]),
   [['', '왼쪽 MENU 안의 이름']], MENU.reduce((a, [k, , l, s]) => a.concat([['menu.' + k, l, l], ['menu.' + k + '.s', l + ' 아래 작은 글씨', s]]), []),
-  [['menu.sec1', '채널 칸 제목', 'CHANNELS · 첫 공개일'], ['menu.sw', '단편 봇 모음 이름', '단편 봇 모음'], ['menu.sec2', '페이지 칸 제목', 'PAGES · 페이지'], ['menu.tail', 'MENU 맨 아래 문구', 'EVERY CHANNEL IS A FIRST DAY. STAY TUNED.']],
+  [['menu.sw', '단편 봇 모음 이름', '단편 봇 모음'], ['menu.tail', 'MENU 맨 아래 문구', 'EVERY CHANNEL IS A FIRST DAY. STAY TUNED.']],
   [['', '첫 화면 MENU 버튼'], ['menu.tab', 'MENU 버튼 글씨', 'MENU'], ['menu.tab2', 'MENU 버튼 아래 글씨', '메뉴']]);
 const WITEM = { text: ['제목', '작은 제목 (선택)', '본문'], timeline: ['연도', '제목', '내용'], cards: ['이름', '꼬리표 (선택)', '설명'], glossary: ['용어', '원어 · 영문 (선택)', '뜻'] };
 const KIND = {
   notice: { list: () => S.notice.posts, first: 1, blank: () => ({ title: '', cat: U.notice.cat || S.notice.cats[0] || '', date: today(), body: '', img: '' }) },
   bcut: { list: () => S.bcut.items, first: 1, blank: () => ({ name: '', cat: U.bcut.cat || S.bcut.cats[0] || '', date: today(), note: '', shots: [] }) },
   vol: { list: () => S.archive.vols, blank: () => ({ title: '', cat: U.archive.cat || S.archive.cats[0] || '', date: today(), tags: [], intro: '', color: '#b8f566', shots: [] }) },
-  char: { list: () => S.chars, blank: () => { const c = U.memo.cat || S.charCats[0] || ''; return { code: '', name: '', cat: c, role: '', color: catColor(c, S.charCats), img: '', quote: '', chips: [], memos: [], real: '', secrets: [] }; } },
-  wtab: { list: () => S.world.tabs, blank: () => ({ label: '', kind: 'text', items: [] }) },
-  talk: { list: () => S.talk.posts, first: 1, blank: () => ({ title: '', date: today(), blocks: [{ img: '', text: '' }] }) },
+  char: { list: () => S.chars, blank: () => { const c = U.secret.cat || S.charCats[0] || ''; return { code: '', name: '', cat: c, role: '', color: catColor(c, S.charCats), img: '', quote: '', chips: [], memos: [], real: '', secrets: [] }; } },
+  wtab: { list: () => (WID ? worldOf(WID) : blankWorld()).tabs, blank: () => ({ label: '', kind: 'text', items: [] }) },
+  talk: { list: () => S.talk.posts, first: 1, blank: () => ({ title: '', date: today(), tags: U.talk.tag ? [U.talk.tag] : [], blocks: [{ img: '', text: '' }] }) },
   chan: { list: () => S.radio.items, blank: () => ({ kind: 'short', date: today(), name: '', color: '#b8f566', wave: 'sine', rep: '', head: '', desc: '', quote: '', meta: '', tag: [], enter: '', chars: [{ name: '', tp: '', cd: '' }] }) }
 };
 function schema(k, tab) {
@@ -1569,19 +1744,18 @@ function schema(k, tab) {
     case 'notice': return { title: '공지', fields: [{ k: 'title', l: '제목', t: 'text', req: 1 }, { k: 'cat', l: '분류', t: 'select', opts: () => S.notice.cats }, date, { k: 'body', l: '본문', t: 'textarea', rows: 10, hint: '줄을 바꾸면 문단이 나뉘어요.' }, { k: 'img', l: '사진 (선택)', t: 'image' }] };
     case 'bcut': return { title: 'B컷 묶음', fields: [{ k: 'name', l: '묶음 이름', t: 'text', req: 1, ph: '예: HOUND-13, 발렌타인' }, { k: 'cat', l: '분류', t: 'select', opts: () => S.bcut.cats, hint: '분류는 B컷 화면의 “분류 편집”에서 만들어요. 예: 5k 기념샷' }, date, { k: 'note', l: '설명 (선택)', t: 'textarea', rows: 3 },
       { k: 'shots', l: '사진', t: 'list', add: '+ 빈 칸 추가', bulk: 1, blank: () => ({ img: '', cap: '' }), fields: [{ k: 'img', l: '사진', t: 'image', max: 2400 }, { k: 'cap', l: '사진 설명 (선택)', t: 'text' }] }] };
-    case 'memo': return { title: '“' + (tab ? tab.code : '') + '” 메모', fields: [{ k: 't', l: '한 줄 제목', t: 'text', req: 1, ph: '예: 담배 관련', hint: '잡설정 화면에는 이 한 줄만 보여요. 누르면 아래 내용이 큰 창으로 열려요.' },
-      { k: 'blocks', l: '내용 (글과 사진을 순서대로)', t: 'list', add: '+ 글 칸 추가', bulk: 1, blank: () => ({ img: '', text: '' }), fields: [{ k: 'text', l: '글', t: 'textarea', rows: 6 }, { k: 'img', l: '사진 (선택)', t: 'image', max: 2000 }] }] };
     case 'vol': return { title: '짤뽑 VOL', fields: [{ k: 'title', l: '제목', t: 'text', req: 1 }, { k: 'cat', l: '분류', t: 'select', opts: () => S.archive.cats }, date, { k: 'tags', l: '태그', t: 'tags', hint: '쉼표로 나눠요.' }, { k: 'intro', l: '소개', t: 'textarea', rows: 4 }, { k: 'color', l: '포인트 색', t: 'color' },
       { k: 'shots', l: '짤', t: 'list', add: '+ 빈 칸 추가', bulk: 1, blank: () => ({ img: '', line: '', memo: '' }), fields: [{ k: 'img', l: '사진', t: 'image' }, { k: 'line', l: '한 줄 (손글씨)', t: 'text' }, { k: 'memo', l: '작은 메모', t: 'text' }] }] };
-    case 'char': return { title: '캐릭터', fields: [{ k: 'code', l: '코드네임', t: 'text', req: 1 }, { k: 'name', l: '이름 · 읽는 법', t: 'text' }, { k: 'cat', l: '소속', t: 'select', opts: () => S.charCats }, { k: 'role', l: '역할 한 줄', t: 'text' }, { k: 'color', l: '색', t: 'color' }, { k: 'img', l: '메인 일러', t: 'image', max: 2560, hint: '가로로 긴 게임 일러(16:9 정도)가 잘 어울려요. 테두리 없이 화면 가득 깔리고, 글자와 메모가 그 위에 올라가요.' }, { k: 'quote', l: '소개', t: 'textarea', rows: 4 }, { k: 'chips', l: '태그', t: 'tags', hint: '쉼표로 나눠요. 예: B급, 부식' },
+    case 'char': return { title: '캐릭터', fields: [{ k: 'code', l: '코드네임', t: 'text', req: 1 }, { k: 'name', l: '이름 · 읽는 법', t: 'text' }, { k: 'cat', l: '소속', t: 'select', opts: () => S.charCats }, { k: 'role', l: '역할 한 줄', t: 'text' }, { k: 'color', l: '색', t: 'color' }, { k: 'img', l: '사진', t: 'image', max: 2560, hint: '비설 페이지의 신상 파일 사진 칸에 들어가요. 세로로 긴 사진이 잘 어울려요.' }, { k: 'quote', l: '소개', t: 'textarea', rows: 4 }, { k: 'chips', l: '태그', t: 'tags', hint: '쉼표로 나눠요. 예: B급, 부식' },
       { k: 'real', l: '🔒 본명 (비설 페이지에만 보여요)', t: 'text' }, { k: 'secrets', l: '🔒 비설 (비설 페이지에만 보여요)', t: 'lines', rows: 5, hint: '한 줄에 하나씩 써요.' }] };
     case 'wtab': return { title: '세계관 탭', fields: [{ k: 'label', l: '탭 이름', t: 'text', req: 1 }, { k: 'kind', l: '모양', t: 'select', noEmpty: 1, opts: () => KINDS }] };
     case 'witem': { const L = WITEM[tab && tab.kind] || WITEM.text, f = [{ k: 't', l: L[0], t: 'text', req: 1 }, { k: 's', l: L[1], t: 'text' }, { k: 'b', l: L[2], t: 'textarea', rows: 8 }]; if (tab && tab.kind === 'cards') f.push({ k: 'c', l: '색', t: 'color' }); return { title: '“' + (tab ? tab.label : '') + '” 항목', fields: f }; }
-    case 'whead': return { title: '세계관 머리말', fields: [{ k: 'lead', l: '소개 글', t: 'textarea', rows: 5 }, { k: 'meta', l: '오른쪽 정보 줄', t: 'list', add: '+ 줄', blank: () => ({ k: '', v: '' }), fields: [{ k: 'k', l: '이름', t: 'text' }, { k: 'v', l: '값', t: 'text' }] }] };
+    case 'whead': return { title: '세계관 머리말', fields: [{ k: 'lead', l: '소개 글', t: 'textarea', rows: 5 }, { k: 'motto', l: '한 줄 문구 (선택)', t: 'text', hint: '소개 글 아래에 따옴표로 보여요.' }, { k: 'meta', l: '오른쪽 정보 줄', t: 'list', add: '+ 줄', blank: () => ({ k: '', v: '' }), fields: [{ k: 'k', l: '이름', t: 'text' }, { k: 'v', l: '값', t: 'text' }] }] };
     case 'pins': return { title: '지도 핀', fields: [{ k: 'pins', l: '핀', t: 'list', add: '+ 핀', blank: () => ({ id: uid('p'), name: '', sub: '', lon: 146, lat: -26, dir: 'r', color: '#b8f566', desc: '' }), fields: [
       { k: 'name', l: '이름 (영문이 잘 어울려요)', t: 'text' }, { k: 'sub', l: '작은 설명', t: 'text' }, { k: 'lon', l: '경도 (112 ~ 154)', t: 'number' }, { k: 'lat', l: '위도 (-10 ~ -44)', t: 'number' },
       { k: 'dir', l: '이름표 방향', t: 'select', noEmpty: 1, opts: () => [['r', '오른쪽'], ['l', '왼쪽'], ['t', '위'], ['b', '아래']] }, { k: 'color', l: '색', t: 'color' }, { k: 'desc', l: '설명', t: 'textarea', rows: 3 }] }] };
     case 'talk': return { title: '잡담', fields: [{ k: 'title', l: '제목', t: 'text', req: 1 }, date,
+      { k: 'tags', l: '태그', t: 'tags', hint: '쉼표로 나눠요. 어떤 캐릭터 얘기인지 적어 두면 잡담 화면에서 태그별로 모아 볼 수 있어요.' }, { t: 'tagpick', p: 'tags' },
       { k: 'blocks', l: '내용 (글과 사진을 순서대로)', t: 'list', add: '+ 글 칸 추가', bulk: 1, blank: () => ({ img: '', text: '' }), fields: [{ k: 'text', l: '글', t: 'textarea', rows: 6 }, { k: 'img', l: '사진 (선택)', t: 'image', max: 2000 }] }] };
     case 'chan': return { title: '채널 · 단편', fields: [
       { k: 'kind', l: '종류', t: 'select', noEmpty: 1, opts: () => [['series', '시리즈 · 다이얼 위 채널'], ['short', '단편 · 채널 사이 짧은 방송']] },
@@ -1595,10 +1769,10 @@ function schema(k, tab) {
       { k: 'desc', l: '소개', t: 'textarea', rows: 3 },
       { k: 'meta', l: '작은 메모 (선택)', t: 'text', ph: '예: 절대재능 재단 준비 중' },
       { k: 'tag', l: '채널을 잡으면 오른쪽 위에 뜨는 문구 (시리즈, 세 줄)', t: 'lines', rows: 3 },
-      { k: 'enter', l: '세계관 페이지 (시리즈, 선택)', t: 'text', ph: '#world 또는 https://…', hint: '비워 두면 “페이지 준비 중”으로 보여요. 이 사이트 안 페이지는 #world처럼 적어요.' },
+      { k: 'enter', l: '바깥 링크 (시리즈, 선택)', t: 'text', ph: 'https://…', hint: '세계관은 채널을 잡으면 무전기 아래에 저절로 떠요. 다른 곳에 따로 정리한 페이지가 있을 때만 적어요.' },
       { k: 'chars', l: '캐릭터 · 대화 링크', t: 'list', add: '+ 캐릭터', blank: () => ({ name: '', tp: '', cd: '' }), hint: '티팟과 케이브덕에 둘 다 있으면 링크를 둘 다 넣어요. 단편은 봇 하나만 넣으면 돼요.', fields: [
         { k: 'name', l: '이름', t: 'text' }, { k: 'tp', l: '티팟 링크', t: 'text', ph: 'https://teapotchat.com/character/…' }, { k: 'cd', l: '케이브덕 링크', t: 'text', ph: 'https://caveduck.io/ko/characters/…' }] }] };
-    case 'site': return { title: '사이트 설정', fields: [{ k: 'name', l: '사이트 이름 (로고)', t: 'text', req: 1 }, { k: 'sub', l: '로고 옆 작은 글씨', t: 'text' }, { k: 'title', l: '브라우저 탭 제목', t: 'text' }, { k: 'motto', l: 'ACCORD 슬로건', t: 'text' },
+    case 'site': return { title: '사이트 설정', fields: [{ k: 'name', l: '사이트 이름 (로고)', t: 'text', req: 1 }, { k: 'sub', l: '로고 옆 작은 글씨', t: 'text' }, { k: 'title', l: '브라우저 탭 제목', t: 'text' },
       { t: 'h', l: '잡담 좋아요 · 오류 제보 연결 (Supabase)' }, { t: 'sbhelp' },
       { k: 'sbUrl', l: 'Project URL', t: 'text', ph: 'https://○○○○.supabase.co' }, { k: 'sbKey', l: 'anon public 키 (또는 sb_publishable_로 시작하는 키)', t: 'text', ph: 'eyJ… 또는 sb_publishable_…', hint: '공개해도 되는 키예요. secret / service_role 키는 넣지 마세요.' }, { t: 'sbtools' }]
       .concat(WORDS.map((w, i) => (w[0] ? { k: 'w' + i, l: w[1], t: 'text', ph: w[2] } : { t: 'h', l: w[1] }))) };
@@ -1618,6 +1792,10 @@ function defAt(p) {
 function fld(f, o, path) {
   if (f.t === 'h') return '<p class="fsec">' + esc(f.l) + '</p>';
   if (f.t === 'sbhelp') return '<ol class="lgs sbh"><li><a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer">Supabase ↗</a>에 깃허브 계정으로 가입하고 <b>New project</b>를 만들어요. (Region은 Seoul)</li><li>아래 <b>설정 SQL 복사</b>를 누르고, Supabase 왼쪽 메뉴 <b>SQL Editor</b>에 붙여 넣어 <b>Run</b>을 눌러요.</li><li><b>Project Settings → API</b>(또는 Connect)에서 <b>Project URL</b>과 <b>anon public</b> 키를 복사해 아래 칸에 붙여 넣어요.</li><li><b>연결 확인</b> → <b>반영하기</b> → <b>사이트에 저장</b>.</li></ol>';
+  if (f.t === 'tagpick') { // tags already used in 잡담 first, then the characters on the radio
+    const have = o[f.p] || [], all = tagPool().filter((x) => have.indexOf(x) < 0);
+    return all.length ? '<div class="fld"><span class="hint">눌러서 넣기</span><div class="tagpick">' + all.map((x) => '<button type="button" class="chip" data-act="ftag" data-p="' + esc(f.p) + '" data-v="' + esc(x) + '">#' + esc(x) + '</button>').join('') + '</div></div>' : '';
+  }
   if (f.t === 'sbtools') return '<div class="fld"><div class="ed"><button type="button" class="btn sm" data-act="sbSql">설정 SQL 복사</button><button type="button" class="btn sm" data-act="sbCheck">연결 확인</button></div><span class="hint" data-st="sbcheck">' + (boardOn() ? '지금 연결돼 있어요.' : '아직 연결 전이에요.') + '</span></div>';
   const v = o[f.k], id = 'f-' + path.replace(/\./g, '-'), ep = esc(path), dp = ' id="' + id + '" data-in="f" data-p="' + ep + '"';
   const hint = f.hint ? '<span class="hint">' + esc(f.hint) + '</span>' : '';
@@ -1648,25 +1826,21 @@ function openForm(k, id, tid) {
   let item = null, tab = null;
   if (k === 'witem') {
     const pr = id ? String(id).split('~') : [tid, ''];
-    tab = S.world.tabs.find((t) => t.id === pr[0]);
+    tab = WLD().tabs.find((t) => t.id === pr[0]);
     if (!tab) return;
     item = pr[1] ? tab.items.find((x) => x.id === pr[1]) : { t: '', s: '', b: '', c: '#b8f566' };
-  } else if (k === 'memo') { // id is "characterId~memoId"; a new memo gets the character id as tid
-    const pr = id ? String(id).split('~') : [tid, ''];
-    tab = S.chars.find((c) => c.id === pr[0]);
-    if (!tab) return;
-    item = pr[1] ? tab.memos.find((x) => x.id === pr[1]) : { t: '', blocks: [{ img: '', text: '' }] };
   } else if (KIND[k]) item = id ? KIND[k].list().find((x) => x.id === id) : KIND[k].blank();
   else if (k === 'site') {
-    item = { name: S.site.name, sub: S.site.sub, title: S.site.title, motto: S.site.motto, sbUrl: S.board.url, sbKey: S.board.key };
+    item = { name: S.site.name, sub: S.site.sub, title: S.site.title, sbUrl: S.board.url, sbKey: S.board.key };
     WORDS.forEach((w, i) => { if (w[0]) item['w' + i] = T(w[0], w[2]); });
   }
-  else if (k === 'whead') item = { lead: S.world.lead, meta: S.world.meta };
-  else if (k === 'pins') item = { pins: S.world.pins };
+  else if (k === 'whead') item = { lead: WLD().lead, motto: WLD().motto, meta: WLD().meta };
+  else if (k === 'pins') item = { pins: WLD().pins };
   const sch = schema(k, tab);
   if (!item || !sch) return;
   const d = clone(item);
-  F = { k, tab: tab ? tab.id : '', isNew: !id && !!(KIND[k] || k === 'witem' || k === 'memo'), d, sch, orig: JSON.stringify(d) };
+  // wid: the world on screen when the form opened, so the edit lands there even if the dial moves meanwhile
+  F = { k, wid: WID, tab: tab ? tab.id : '', isNew: !id && !!(KIND[k] || k === 'witem'), d, sch, orig: JSON.stringify(d) };
   drawForm(true);
 }
 function drawForm(first) {
@@ -1820,7 +1994,7 @@ ACT.formApply = () => {
     d.chars = (d.chars || []).filter((c) => c.name || c.tp || c.cd);
     const bad = d.chars.find((c) => (c.tp && !okUrl(c.tp)) || (c.cd && !okUrl(c.cd)));
     if (bad) { toast('“' + (bad.name || '이름 없는 캐릭터') + '”의 링크는 https:// 로 시작해야 해요.'); return; }
-    if (d.enter && !/^#[a-z]+(-[A-Za-z0-9_-]+)?$/.test(d.enter) && !okUrl(d.enter)) { toast('세계관 페이지는 #world 같은 사이트 안 주소나 https:// 링크로 적어 주세요.'); return; }
+    if (d.enter && !/^#[a-z]+(-[A-Za-z0-9_-]+)?$/.test(d.enter) && !okUrl(d.enter)) { toast('바깥 링크는 https:// 로 시작하게 적어 주세요.'); return; }
     if (d.kind === 'series') d.color = col(d.color, '#b8f566');
   }
   if (F.k === 'site') {
@@ -1831,35 +2005,32 @@ ACT.formApply = () => {
       if (/^eyJ/.test(nb.key)) { try { const pl = JSON.parse(atob(nb.key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); if (pl.role && pl.role !== 'anon') { toast('service_role 키 말고 anon public 키를 넣어 주세요.'); return; } } catch (e) { /* not a readable token; let the server decide */ } }
     }
     if (nb.url !== S.board.url || nb.key !== S.board.key) { S.board = nb; REP.list = null; REP.admin = null; REP.at = 0; }
-    S.site.name = d.name; S.site.sub = d.sub; S.site.title = d.title || d.name; S.site.motto = d.motto;
+    S.site.name = d.name; S.site.sub = d.sub; S.site.title = d.title || d.name;
     WORDS.forEach((w, i) => { if (!w[0]) return; const v = String(d['w' + i] || '').trim(); if (!v || v === w[2]) delete S.text[w[0]]; else S.text[w[0]] = v; });
-  } else if (F.k === 'memo') {
-    const ch = S.chars.find((c) => c.id === F.tab);
-    if (!ch) { closeForm(); return; }
-    d.blocks = (d.blocks || []).filter((b) => b.img || String(b.text || '').trim());
-    if (F.isNew) { d.id = uid('m'); ch.memos.push(d); } else { const i = ch.memos.findIndex((x) => x.id === d.id); if (i >= 0) ch.memos[i] = d; }
-    const open = LAYER.querySelector('[data-layer="np"]'), j = ch.memos.findIndex((x) => x.id === d.id);
-    closeForm(); markDirty(); render(true);
-    if (open && j >= 0) openMemo(ch.id, j);
-    toast('반영했어요. 아래 “사이트에 저장”을 눌러야 모두에게 보여요.');
-    return;
-  } else if (F.k === 'whead') { S.world.lead = d.lead; S.world.meta = (d.meta || []).filter((m) => m.k || m.v); }
-  else if (F.k === 'pins') {
-    const bad = (d.pins || []).find((p) => !isFinite(parseFloat(p.lon)) || !isFinite(parseFloat(p.lat)));
-    if (bad) { toast('“' + (bad.name || '이름 없는 핀') + '”의 경도·위도를 숫자로 적어 주세요.'); return; }
-    S.world.pins = (d.pins || []).map((p) => Object.assign(p, { id: p.id || uid('p'), lon: parseFloat(p.lon), lat: parseFloat(p.lat) }));
-    U.world.pin = '';
-  } else if (F.k === 'witem') {
-    const tab = S.world.tabs.find((t) => t.id === F.tab);
-    if (!tab) { closeForm(); return; }
-    if (F.isNew) { d.id = uid('i'); tab.items.push(d); } else { const i = tab.items.findIndex((x) => x.id === d.id); if (i >= 0) tab.items[i] = d; }
+  } else if (F.k === 'whead' || F.k === 'pins' || F.k === 'witem' || F.k === 'wtab') {
+    if (!F.wid) { closeForm(); return; }
+    WID = F.wid;
+    const W = worldOf(WID);
+    if (F.k === 'whead') { W.lead = d.lead; W.motto = d.motto || ''; W.meta = (d.meta || []).filter((m) => m.k || m.v); }
+    else if (F.k === 'pins') {
+      const bad = (d.pins || []).find((p) => !isFinite(parseFloat(p.lon)) || !isFinite(parseFloat(p.lat)));
+      if (bad) { toast('“' + (bad.name || '이름 없는 핀') + '”의 경도·위도를 숫자로 적어 주세요.'); return; }
+      W.pins = (d.pins || []).map((p) => Object.assign(p, { id: p.id || uid('p'), lon: parseFloat(p.lon), lat: parseFloat(p.lat) }));
+      U.world.pin = '';
+    } else if (F.k === 'witem') {
+      const tab = W.tabs.find((t) => t.id === F.tab);
+      if (!tab) { closeForm(); return; }
+      if (F.isNew) { d.id = uid('i'); tab.items.push(d); } else { const i = tab.items.findIndex((x) => x.id === d.id); if (i >= 0) tab.items[i] = d; }
+    } else {
+      if (F.isNew) { d.id = uid('w'); W.tabs.push(d); } else { const i = W.tabs.findIndex((x) => x.id === d.id); if (i >= 0) W.tabs[i] = d; else W.tabs.push(d); }
+      U.world.tabs[WID] = d.id;
+    }
   } else {
     const K = KIND[F.k], list = K.list();
     if (F.isNew) { d.id = uid(F.k.charAt(0)); if (K.first) list.unshift(d); else list.push(d); }
     else { const i = list.findIndex((x) => x.id === d.id); if (i >= 0) list[i] = d; else list.push(d); }
-    if (F.k === 'wtab') U.world.tab = d.id;
     if (F.k === 'chan') U.radio.target = d.id; // the dial turns to the channel that was just written
-    if (F.k === 'char') { U.memo.id = d.id; U.secret.id = d.id; if (CUR.page === 'memo' || CUR.page === 'secret') replaceHash(CUR.page + '-' + d.id); }
+    if (F.k === 'char') { U.secret.id = d.id; if (CUR.page === 'secret') replaceHash('secret-' + d.id); }
   }
   closeForm(); markDirty(); render(true);
   toast('반영했어요. 아래 “사이트에 저장”을 눌러야 모두에게 보여요.');
@@ -1873,9 +2044,9 @@ ACT.add = (t) => openForm(t.dataset.k, '', t.dataset.id);
 ACT.siteForm = () => openForm('site');
 ACT.worldHead = () => openForm('whead');
 ACT.pins = () => openForm('pins');
+ACT.ftag = (t) => { if (!F) return; const p = t.dataset.p, a = (F.d[p] || []).slice(); if (a.indexOf(t.dataset.v) < 0) a.push(t.dataset.v); F.d[p] = a; drawForm(); };
 function listOf(k, id) {
-  if (k === 'witem') { const pr = String(id).split('~'), tab = S.world.tabs.find((x) => x.id === pr[0]); return tab ? [tab.items, pr[1]] : null; }
-  if (k === 'memo') { const pr = String(id).split('~'), ch = S.chars.find((x) => x.id === pr[0]); return ch ? [ch.memos, pr[1]] : null; }
+  if (k === 'witem') { const pr = String(id).split('~'), tab = WLD().tabs.find((x) => x.id === pr[0]); return tab ? [tab.items, pr[1]] : null; }
   return KIND[k] ? [KIND[k].list(), id] : null;
 }
 ACT.del = async (t) => {
@@ -1906,7 +2077,6 @@ const CATS = {
   notice: () => ({ o: S.notice, key: 'cats', items: S.notice.posts, title: '공지 분류' }),
   bcut: () => ({ o: S.bcut, key: 'cats', items: S.bcut.items, title: 'B컷 폴더' }),
   archive: () => ({ o: S.archive, key: 'cats', items: S.archive.vols, title: '짤뽑 분류' }),
-  memo: () => ({ o: S, key: 'charCats', items: S.chars, title: '캐릭터 소속' }),
   secret: () => ({ o: S, key: 'charCats', items: S.chars, title: '캐릭터 소속' })
 };
 ACT.cats = (t) => {
@@ -1930,7 +2100,7 @@ function applyCats() {
   x.items.forEach((it) => { if (!it.cat) return; if (ren.has(it.cat)) it.cat = ren.get(it.cat); else if (before.indexOf(it.cat) >= 0) it.cat = ''; });
   x.o[x.key] = next;
   const fix = (u) => { if (u && u.cat) u.cat = ren.get(u.cat) || (next.indexOf(u.cat) >= 0 ? u.cat : ''); };
-  if (x.key === 'charCats') { fix(U.memo); fix(U.secret); } else fix(U[F.ck]);
+  fix(U[F.ck]);
   closeForm(); markDirty(); render(true);
   toast('분류를 바꿨어요. “사이트에 저장”을 눌러야 모두에게 보여요.');
 }
